@@ -1,0 +1,3895 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toán 12 - Hệ Trục Tọa Độ Oxyz & Gắn Trục Trực Quan</title>
+  <style>
+:root {
+  --bg-main: #ffffff;
+  --bg-sidebar: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f5f9;
+  --border-color: #cbd5e1;
+  --border-focus: #2563eb;
+  
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #64748b;
+
+  --color-ox: #dc2626; /* Ox: Red */
+  --color-oy: #d97706; /* Oy: Amber/Gold */
+  --color-oz: #059669; /* Oz: Emerald/Green */
+  --color-accent: #2563eb; /* Royal Blue */
+  --color-purple: #7c3aed;
+
+  --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-code: 'Fira Code', monospace;
+  
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 2px 8px -1px rgba(15, 23, 42, 0.08), 0 1px 3px -1px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.08);
+  --shadow-glow: 0 0 16px rgba(37, 99, 235, 0.2);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  line-height: 1.5;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  user-select: none;
+}
+
+/* APP CONTAINER */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* MAIN HEADER */
+.main-header {
+  height: 64px;
+  background-color: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  z-index: 20;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-box {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #ef4444 0%, #f59e0b 50%, #10b981 100%);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+}
+
+.header-brand h1 {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  background: linear-gradient(90deg, #0f172a, #2563eb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* NAV TABS */
+.nav-tabs {
+  display: flex;
+  gap: 6px;
+  background-color: #e2e8f0;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid #cbd5e1;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.nav-btn:hover {
+  color: var(--text-main);
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.nav-btn.active {
+  background-color: var(--color-accent);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+
+.badge-hot {
+  font-size: 10px;
+  font-weight: 700;
+  background: #ef4444;
+  color: white;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  text-transform: uppercase;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-icon:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: #eff6ff;
+}
+
+/* WORKSPACE LAYOUT */
+.workspace {
+  display: flex;
+  flex: 1;
+  height: calc(100vh - 64px);
+  overflow: hidden;
+  position: relative;
+}
+
+/* SIDEBAR PANEL */
+.sidebar-panel {
+  width: 440px;
+  min-width: 440px;
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-color);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  z-index: 10;
+}
+
+/* Custom Scrollbar */
+.sidebar-panel::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar-panel::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+/* TAB CONTENT TOGGLING */
+.tab-content {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tab-content.active {
+  display: flex;
+}
+
+/* SECTION CARDS */
+.section-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-md);
+  transition: border-color 0.2s;
+}
+
+.section-card.highlight-card {
+  border-color: rgba(56, 189, 248, 0.4);
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.06) 0%, var(--bg-card) 100%);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.card-header h3 {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--text-main);
+}
+
+.flex-between {
+  justify-content: space-between;
+}
+
+/* BADGES & HIGHLIGHTS */
+.badge-axis {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 12px;
+}
+.badge-axis.x { background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; }
+.badge-axis.y { background: #fffbeb; color: #b45309; border: 1px solid #f59e0b; }
+.badge-axis.z { background: #ecfdf5; color: #047857; border: 1px solid #10b981; }
+
+.concept-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-accent);
+  margin-bottom: 6px;
+}
+
+.concept-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* VECTOR IDENTITY BOX */
+.vector-identity-box {
+  margin: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vector-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-md);
+  border-left: 4px solid #0f172a;
+}
+
+.vector-item.item-i { border-left-color: var(--color-ox); }
+.vector-item.item-j { border-left-color: var(--color-oy); }
+.vector-item.item-k { border-left-color: var(--color-oz); }
+
+.v-name {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.math-expr {
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: #0f172a;
+}
+
+/* PROPERTY BOX */
+.property-box {
+  background-color: #f8fafc;
+  border: 1px dashed var(--border-color);
+  padding: 10px;
+  border-radius: var(--radius-md);
+  margin-top: 10px;
+}
+
+.p-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+/* PLANES TOGGLE GROUP */
+.planes-toggle-group {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toggle-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.toggle-item input {
+  display: none;
+}
+
+.chk-custom {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.toggle-item input:checked + .chk-custom {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.toggle-item input:checked + .chk-custom::after {
+  content: "✓";
+  font-size: 12px;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.toggle-item input:checked + .chk-custom.plane-oxy { background-color: #2563eb; border-color: #2563eb; }
+.toggle-item input:checked + .chk-custom.plane-oyz { background-color: #d97706; border-color: #d97706; }
+.toggle-item input:checked + .chk-custom.plane-ozx { background-color: #dc2626; border-color: #dc2626; }
+
+.code-tag {
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: #1d4ed8;
+}
+
+/* SHAPE SELECTOR GRID */
+.shape-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.shape-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 12px 8px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.shape-card i {
+  font-size: 20px;
+}
+
+.shape-card span {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.shape-card:hover {
+  border-color: var(--color-accent);
+  color: var(--text-main);
+  background-color: var(--bg-card-hover);
+}
+
+.shape-card.active {
+  border-color: var(--color-accent);
+  background: #eff6ff;
+  color: #1d4ed8;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+/* SLIDERS */
+.param-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider-label {
+  width: 130px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+input[type="range"] {
+  flex: 1;
+  height: 5px;
+  background: #cbd5e1;
+  border-radius: 5px;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+  transition: transform 0.1s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.slider-val {
+  width: 40px;
+  font-family: var(--font-code);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--color-accent);
+}
+
+/* SNAP CONTROL CARD */
+.snap-control-card {
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.snap-hint-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  color: #065f46;
+  margin-bottom: 12px;
+}
+
+.pulse-icon {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.7; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.origin-select-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.origin-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.btn-origin-node {
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-origin-node:hover {
+  border-color: var(--color-accent);
+  background-color: var(--bg-card-hover);
+}
+
+.btn-origin-node.active {
+  background-color: var(--color-oz);
+  border-color: var(--color-oz);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+}
+
+.btn-optimal-snap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  border: none;
+  border-radius: var(--radius-md);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+  transition: all 0.2s;
+}
+
+.btn-optimal-snap:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.optimal-reason {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #065f46;
+  line-height: 1.5;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+}
+
+/* COORDINATES TABLE */
+.coords-table-wrapper {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+
+.coords-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.coords-table th, .coords-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.coords-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+  background-color: #f1f5f9;
+}
+
+.coords-table tr:hover td {
+  background-color: #f8fafc;
+}
+
+.coords-table td:first-child {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.coords-table td:nth-child(2) {
+  font-family: var(--font-code);
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.coords-table td:last-child {
+  font-family: var(--font-code);
+  color: #475569;
+  font-size: 11px;
+}
+
+/* BUTTONS */
+.btn-primary {
+  background-color: var(--color-accent);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-mini {
+  padding: 4px 8px;
+  background: #f1f5f9;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.btn-mini:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: #eff6ff;
+}
+
+.btn-sub {
+  flex: 1;
+  padding: 8px 12px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-sub:hover {
+  border-color: var(--color-accent);
+}
+
+.btn-inspect-v {
+  padding: 8px 6px;
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.btn-inspect-v:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+}
+
+/* TOOL INPUTS */
+.tool-input {
+  width: 100%;
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: #0f172a;
+  font-family: var(--font-code);
+  font-size: 13px;
+  text-align: center;
+}
+
+.tool-input-mini {
+  flex: 1;
+  padding: 5px 6px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: #0f172a;
+  font-family: var(--font-code);
+  font-size: 12px;
+  text-align: center;
+}
+
+.tool-input:focus, .tool-input-mini:focus {
+  border-color: var(--color-accent);
+  outline: none;
+}
+
+.quick-btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* POINT M STYLING */
+.point-sliders-box {
+  margin: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.point-summary-card {
+  background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+  border: 1px solid #bfdbfe;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.point-badge {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.vector-decomposed {
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: #1d4ed8;
+}
+
+.projection-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* QUIZ STYLING */
+.quiz-item {
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  padding: 12px;
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+}
+
+.quiz-q {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.quiz-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quiz-ans-btn {
+  text-align: left;
+  padding: 8px 12px;
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.quiz-ans-btn:hover {
+  color: #1d4ed8;
+  border-color: var(--color-accent);
+  background-color: #eff6ff;
+}
+
+.quiz-ans-btn.correct {
+  background-color: #ecfdf5;
+  border-color: var(--color-oz);
+  color: #065f46;
+  font-weight: 700;
+}
+
+.quiz-ans-btn.wrong {
+  background-color: #fef2f2;
+  border-color: var(--color-ox);
+  color: #b91c1c;
+}
+
+.quiz-feedback {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  display: none;
+}
+
+/* 3D VIEWPORT */
+.viewport-container {
+  flex: 1;
+  position: relative;
+  background-color: #ffffff;
+  overflow: hidden;
+}
+
+#canvas-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* VIEWPORT OVERLAY CONTROLS */
+.viewport-hud {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+}
+
+.viewport-hud.top-right {
+  top: 14px;
+  right: 14px;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.hud-group {
+  display: flex;
+  gap: 4px;
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.hud-btn {
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hud-btn:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.hud-btn.toggle-active {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* VIEWPORT TOAST */
+.viewport-toast {
+  display: none;
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #059669;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 16px;
+  border-radius: var(--radius-full);
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  z-index: 10;
+  animation: fadeInDown 0.3s ease;
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translate(-50%, -10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* VIEWPORT LEGEND */
+.viewport-legend {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  border-radius: var(--radius-md);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.legend-blue { background-color: #1d4ed8; box-shadow: 0 0 4px rgba(29, 78, 216, 0.4); }
+.legend-x { background-color: var(--color-ox); }
+.legend-y { background-color: var(--color-oy); }
+.legend-z { background-color: var(--color-oz); }
+
+.text-blue { color: #1d4ed8; font-weight: 700; }
+.text-red { color: #dc2626; font-weight: 700; }
+.text-yellow { color: #b45309; font-weight: 700; }
+.text-green { color: #059669; font-weight: 700; }
+
+.legend-guide {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* MODAL */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  width: 520px;
+  max-width: 90vw;
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modal-header h3 {
+  font-size: 16px;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.modal-body {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.modal-body h4 {
+  color: var(--color-accent);
+  margin: 14px 0 4px 0;
+  font-size: 13px;
+}
+
+.modal-body p {
+  margin-bottom: 6px;
+}
+
+.modal-footer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* HELPER CLASSES */
+.text-primary { color: var(--color-accent); }
+.text-accent { color: var(--color-purple); }
+.text-success { color: var(--color-oz); }
+.text-red { color: var(--color-ox); }
+.text-yellow { color: var(--color-oy); }
+.text-green { color: var(--color-oz); }
+.text-sm { font-size: 12px; }
+.text-muted { color: var(--text-muted); }
+.font-bold { font-weight: 700; }
+
+/* EMBED MODE (WHEN INTEGRATED INTO TOÁN CÔ HIỀN) */
+body.embed-mode .main-header {
+  height: 52px;
+  padding: 0 12px;
+  gap: 8px;
+}
+
+body.embed-mode .header-brand {
+  display: none;
+}
+
+body.embed-mode .nav-tabs {
+  overflow-x: auto;
+  max-width: calc(100% - 90px);
+}
+
+body.embed-mode .nav-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+body.embed-mode .workspace {
+  height: calc(100vh - 52px);
+}
+
+body.embed-mode .sidebar-panel {
+  width: 390px;
+  min-width: 350px;
+  padding: 14px;
+}
+
+@media (max-width: 960px) {
+  body.embed-mode .workspace {
+    flex-direction: column;
+  }
+  body.embed-mode .sidebar-panel {
+    width: 100%;
+    min-width: 100%;
+    height: 45%;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+  body.embed-mode .viewport-container {
+    height: 55%;
+  }
+}
+
+</style>
+  <!-- Google Fonts & KaTeX for beautiful math equations -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <!-- Three.js and OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- TOP HEADER -->
+    <header class="main-header">
+      <div class="header-brand">
+        <div class="logo-box">
+          <i class="fa-solid fa-cube"></i>
+        </div>
+        <div>
+          <h1>OXYZ 3D MATHLAB</h1>
+          <p class="subtitle">Toán 12 • Bài 7: Hệ Trục Tọa Độ Trong Không Gian & Phương Pháp Gắn Trục</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-tab="tab-axes">
+          <i class="fa-solid fa-arrows-to-dot"></i>
+          <span>1. Hệ Trục Oxyz Chuẩn</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-snap">
+          <i class="fa-solid fa-crosshairs"></i>
+          <span>2. Thao Tác Gắn Trục</span>
+          <span class="badge-hot">Trọng tâm</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-point">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>3. Khảo Sát Điểm M(x;y;z)</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-quiz">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>4. Luyện Tập & Trắc Nghiệm</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-tools">
+          <i class="fa-solid fa-calculator"></i>
+          <span>5. Công Cụ & Casio</span>
+          <span class="badge-hot" style="background:#10b981;">Bổ sung</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btn-fullscreen" class="btn-icon" title="Toàn màn hình">
+          <i class="fa-solid fa-expand"></i>
+        </button>
+        <button id="btn-help-modal" class="btn-icon" title="Hướng dẫn sử dụng">
+          <i class="fa-solid fa-circle-question"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- WORKSPACE AREA -->
+    <div class="workspace">
+      <!-- LEFT SIDEBAR: CONTROLS & CONTENT BASED ON TAB -->
+      <aside class="sidebar-panel">
+        
+        <!-- TAB 1: KIẾN THỨC TRỌNG TÂM (HỆ TRỤC OXYZ CHUẨN) -->
+        <div id="panel-axes" class="tab-content active">
+          <div class="section-card highlight-card">
+            <div class="card-header">
+              <i class="fa-solid fa-book-bookmark text-primary"></i>
+              <h3>I. KIẾN THỨC TRỌNG TÂM</h3>
+            </div>
+            <div class="theory-content">
+              <h4 class="concept-title">1. Hệ trục tọa độ trong không gian</h4>
+              <p class="concept-desc">
+                Hệ trục <strong>Oxyz</strong> gồm gốc tọa độ <strong>O</strong> và ba trục 
+                <span class="badge-axis x">Ox</span>, 
+                <span class="badge-axis y">Oy</span>, 
+                <span class="badge-axis z">Oz</span> đôi một vuông góc với nhau.
+              </p>
+              
+              <div class="vector-identity-box">
+                <div class="vector-item item-i">
+                  <span class="v-name"><i class="fa-solid fa-arrow-right"></i> Vectơ đơn vị trục Ox:</span>
+                  <div class="math-expr" id="math-vector-i">\vec{i} = (1; 0; 0)</div>
+                </div>
+                <div class="vector-item item-j">
+                  <span class="v-name"><i class="fa-solid fa-arrow-right"></i> Vectơ đơn vị trục Oy:</span>
+                  <div class="math-expr" id="math-vector-j">\vec{j} = (0; 1; 0)</div>
+                </div>
+                <div class="vector-item item-k">
+                  <span class="v-name"><i class="fa-solid fa-arrow-right"></i> Vectơ đơn vị trục Oz:</span>
+                  <div class="math-expr" id="math-vector-k">\vec{k} = (0; 0; 1)</div>
+                </div>
+              </div>
+
+              <div class="property-box">
+                <div class="p-title">Độ dài & Tính chất trực giao:</div>
+                <div class="math-expr" id="math-length">|\vec{i}| = |\vec{j}| = |\vec{k}| = 1</div>
+                <div class="math-expr" id="math-dot">\vec{i} \cdot \vec{j} = \vec{j} \cdot \vec{k} = \vec{k} \cdot \vec{i} = 0</div>
+              </div>
+
+              <div class="planes-toggle-group">
+                <div class="p-title">Các mặt phẳng tọa độ:</div>
+                <label class="toggle-item">
+                  <input type="checkbox" id="chk-plane-oxy" checked>
+                  <span class="chk-custom plane-oxy"></span>
+                  <span>Mặt phẳng (Oxy): <code class="code-tag">z = 0</code></span>
+                </label>
+                <label class="toggle-item">
+                  <input type="checkbox" id="chk-plane-oyz">
+                  <span class="chk-custom plane-oyz"></span>
+                  <span>Mặt phẳng (Oyz): <code class="code-tag">x = 0</code></span>
+                </label>
+                <label class="toggle-item">
+                  <input type="checkbox" id="chk-plane-ozx">
+                  <span class="chk-custom plane-ozx"></span>
+                  <span>Mặt phẳng (Ozx): <code class="code-tag">y = 0</code></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="card-header">
+              <i class="fa-solid fa-arrows-to-circle text-accent"></i>
+              <h3>Bộ Điều Khiển Vectơ Đơn Vị</h3>
+            </div>
+            <p class="text-muted text-sm">
+              Ba vectơ đơn vị <strong>\(\vec{i}, \vec{j}, \vec{k}\)</strong> được thể hiện dạng khối 3D đặc rực rỡ nằm trên 3 trục \(Ox, Oy, Oz\) chuẩn SGK:
+            </p>
+
+            <div class="quick-btn-row">
+              <button class="btn-primary" id="btn-focus-unit-vectors" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px;">
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+                <span>Tiêu Cự Vectơ Đơn Vị (Góc nhìn SGK)</span>
+              </button>
+            </div>
+
+            <div class="vector-inspect-row" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin: 10px 0;">
+              <button class="btn-sub btn-inspect-v" data-vector="i" style="border-left: 3px solid #ef4444;">
+                <strong class="text-red">Vectơ \(\vec{i}\)</strong><br><span style="font-size:10px;">(1; 0; 0)</span>
+              </button>
+              <button class="btn-sub btn-inspect-v" data-vector="j" style="border-left: 3px solid #f59e0b;">
+                <strong class="text-yellow">Vectơ \(\vec{j}\)</strong><br><span style="font-size:10px;">(0; 1; 0)</span>
+              </button>
+              <button class="btn-sub btn-inspect-v" data-vector="k" style="border-left: 3px solid #10b981;">
+                <strong class="text-green">Vectơ \(\vec{k}\)</strong><br><span style="font-size:10px;">(0; 0; 1)</span>
+              </button>
+            </div>
+
+            <div class="planes-toggle-group" style="margin-top:8px;">
+              <label class="toggle-item">
+                <input type="checkbox" id="chk-show-right-angles" checked>
+                <span class="chk-custom"></span>
+                <span>Ký hiệu góc vuông \(90^\circ\) giữa 3 trục</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chk-show-ticks" checked>
+                <span class="chk-custom"></span>
+                <span>Vạch chia độ dài = 1 trên mỗi trục</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chk-leader-lines" checked>
+                <span class="chk-custom"></span>
+                <span>Đường chỉ dẫn từ hộp nhãn đến đầu mút</span>
+              </label>
+            </div>
+
+            <div class="slider-row" style="margin-top:10px;">
+              <span class="slider-label" style="width:140px; font-size:11px; font-weight:700; color:var(--color-accent);">Độ dày 3 trục tọa độ:</span>
+              <input type="range" id="slider-axis-thickness" min="1.0" max="3.0" step="0.25" value="1.6">
+              <span class="slider-val" id="val-axis-thickness">1.6x</span>
+            </div>
+
+            <div class="slider-row" style="margin-top:8px;">
+              <span class="slider-label" style="width:140px; font-size:11px;">Kích thước vectơ đơn vị:</span>
+              <input type="range" id="slider-vector-scale" min="1.0" max="2.5" step="0.25" value="1.5">
+              <span class="slider-val" id="val-vector-scale">1.5x</span>
+            </div>
+
+            <div class="quick-btn-row" style="margin-top:10px;">
+              <button class="btn-sub" id="btn-pulse-unit-vectors">
+                <i class="fa-solid fa-bolt"></i> Nhấp nháy làm nổi bật
+              </button>
+              <button class="btn-sub" id="btn-toggle-labels">
+                <i class="fa-solid fa-tag"></i> Bật/Tắt nhãn hộp
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: THAO TÁC GẮN TRỤC TỌA ĐỘ VÀO HÌNH KHÔNG GIAN -->
+        <div id="panel-snap" class="tab-content">
+          <!-- EXAMPLES FROM PDF HANDOUT -->
+          <div class="section-card" style="border-color: rgba(245, 158, 11, 0.4); background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, var(--bg-card) 100%);">
+            <div class="card-header">
+              <i class="fa-solid fa-graduation-cap text-yellow"></i>
+              <h3>Ví Dụ Minh Họa Trong Tài Liệu Cô Hiền (Trang 10 - 11)</h3>
+            </div>
+            <p class="text-sm text-muted" style="margin-bottom: 8px;">
+              Nhấp để nạp nhanh và mô phỏng 3D các bài toán gắn trục trong tài liệu PDF:
+            </p>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <button class="btn-sub btn-pdf-example" data-ex="1" style="text-align:left; font-size:12px;">
+                <strong>Ví dụ 1 (Trang 10):</strong> Lập phương cạnh 8 \(\to\) Tìm tọa độ đỉnh \(A'\)
+              </button>
+              <button class="btn-sub btn-pdf-example" data-ex="2" style="text-align:left; font-size:12px;">
+                <strong>Ví dụ 2 (Trang 10):</strong> Lập phương cạnh 4 \(\to\) Tìm tọa độ đỉnh \(A'\)
+              </button>
+              <button class="btn-sub btn-pdf-example" data-ex="3" style="text-align:left; font-size:12px;">
+                <strong>Ví dụ 3 (Trang 11):</strong> Lập phương cạnh 7 \(\to\) Tìm tọa độ đỉnh \(C\)
+              </button>
+              <button class="btn-sub btn-pdf-example" data-ex="4" style="text-align:left; font-size:12px;">
+                <strong>Ví dụ 4 (Trang 11):</strong> Cho \(A, B, D, C'\) của hình hộp \(\to\) Tìm \(A'\)
+              </button>
+            </div>
+            <div id="pdf-example-solution" style="display:none; margin-top:10px; padding:10px; background:#fffbeb; border-radius:var(--radius-sm); font-size:12px; border:1px solid #fde68a; border-left:3px solid var(--color-oy); color:#78350f;">
+              <!-- Solution text populated by JS -->
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="card-header">
+              <i class="fa-solid fa-shapes text-primary"></i>
+              <h3>1. Chọn Khối Đa Diện Cần Gắn Trục</h3>
+            </div>
+            <div class="shape-selector-grid">
+              <button class="shape-card active" data-shape="box">
+                <i class="fa-solid fa-cube"></i>
+                <span>Hình hộp chữ nhật<br>/ Lập phương</span>
+              </button>
+              <button class="shape-card" data-shape="pyramid-rect">
+                <i class="fa-solid fa-mountain"></i>
+                <span>Chóp S.ABCD<br>(SA ⊥ Đáy chữ nhật)</span>
+              </button>
+              <button class="shape-card" data-shape="pyramid-triangle">
+                <i class="fa-solid fa-play fa-rotate-270"></i>
+                <span>Chóp S.ABC<br>(SA ⊥ Đáy vuông tại A)</span>
+              </button>
+              <button class="shape-card" data-shape="pyramid-regular">
+                <i class="fa-solid fa-gem"></i>
+                <span>Chóp tứ giác đều<br>S.ABCD (SO ⊥ Đáy)</span>
+              </button>
+              <button class="shape-card" data-shape="prism-tri">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Lăng trụ đứng<br>ABC.A'B'C' (Đáy vuông)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="card-header">
+              <i class="fa-solid fa-sliders text-accent"></i>
+              <h3>2. Kích Thước Hình Học</h3>
+            </div>
+            <div class="param-sliders" id="param-sliders-container">
+              <!-- Dynamically populated sliders for a, b, c / h -->
+            </div>
+          </div>
+
+          <div class="section-card snap-control-card">
+            <div class="card-header">
+              <i class="fa-solid fa-location-crosshairs text-success"></i>
+              <h3>3. Thao Tác Gắn Gốc Tọa Độ O</h3>
+            </div>
+            
+            <div class="snap-hint-banner">
+              <i class="fa-solid fa-mouse-pointer pulse-icon"></i>
+              <span><strong>Mẹo:</strong> Bạn có thể <strong>click chuột trực tiếp vào đỉnh</strong> trên hình 3D để gắn gốc O ngay lập tức!</span>
+            </div>
+
+            <div class="origin-select-group">
+              <label for="select-origin-vertex">Hoặc chọn vị trí gắn nhanh:</label>
+              <div class="origin-buttons" id="origin-buttons-container">
+                <!-- Dynamically populated buttons for vertices A, B, C, D, S... -->
+              </div>
+            </div>
+
+            <div class="auto-snap-actions">
+              <button class="btn-optimal-snap" id="btn-snap-optimal">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> 
+                <span>⚡ Gắn Trục Tối Ưu (Khuyên dùng)</span>
+              </button>
+              <p class="optimal-reason" id="optimal-reason-text">
+                Chọn gốc tại đỉnh <strong>A</strong> vì tại A có 3 cạnh đôi một vuông góc: AB ⊥ AD, AB ⊥ AA', AD ⊥ AA'.
+              </p>
+            </div>
+          </div>
+
+          <!-- Dynamic Coordinates Result Table -->
+          <div class="section-card">
+            <div class="card-header flex-between">
+              <div>
+                <i class="fa-solid fa-table-list text-primary"></i>
+                <h3>Bảng Tọa Độ Các Đỉnh Sau Khi Gắn</h3>
+              </div>
+              <button class="btn-mini" id="btn-copy-coords" title="Sao chép bảng tọa độ">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+            </div>
+            <div class="coords-table-wrapper">
+              <table class="coords-table" id="table-coordinates">
+                <thead>
+                  <tr>
+                    <th>Đỉnh</th>
+                    <th>Tọa Độ Số (x; y; z)</th>
+                    <th>Biểu Thức (Tổng quát)</th>
+                  </tr>
+                </thead>
+                <tbody id="coords-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: KHẢO SÁT ĐIỂM M(x; y; z) & HÌNH CHIẾU -->
+        <div id="panel-point" class="tab-content">
+          <div class="section-card">
+            <div class="card-header">
+              <i class="fa-solid fa-location-pin text-primary"></i>
+              <h3>Khảo Sát Tọa Độ Điểm M</h3>
+            </div>
+            <p class="text-sm text-muted">
+              Trong không gian $Oxyz$, mỗi điểm $M$ tương ứng duy nhất với một bộ ba số $(x; y; z)$ sao cho:
+            </p>
+            <div class="math-expr" id="math-point-om">\overrightarrow{OM} = x\vec{i} + y\vec{j} + z\vec{k}</div>
+
+            <div class="point-sliders-box">
+              <div class="slider-row">
+                <span class="slider-label text-red">Tọa độ x (Hoành độ):</span>
+                <input type="range" id="slider-point-x" min="-6" max="6" step="0.5" value="3">
+                <span class="slider-val text-red" id="val-point-x">3.0</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label text-yellow">Tọa độ y (Tung độ):</span>
+                <input type="range" id="slider-point-y" min="-6" max="6" step="0.5" value="4">
+                <span class="slider-val text-yellow" id="val-point-y">4.0</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label text-green">Tọa độ z (Cao độ):</span>
+                <input type="range" id="slider-point-z" min="-6" max="6" step="0.5" value="5">
+                <span class="slider-val text-green" id="val-point-z">5.0</span>
+              </div>
+            </div>
+
+            <div class="point-summary-card">
+              <div class="point-badge">Điểm M( <span id="disp-mx">3</span> ; <span id="disp-my">4</span> ; <span id="disp-mz">5</span> )</div>
+              <div class="vector-decomposed" id="disp-om-decomposed">
+                \(\overrightarrow{OM} = 3\vec{i} + 4\vec{j} + 5\vec{k}\)
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="card-header">
+              <i class="fa-solid fa-project-diagram text-accent"></i>
+              <h3>Hình Chiếu Vuông Góc Của Điểm M</h3>
+            </div>
+            <div class="projection-options">
+              <label class="toggle-item">
+                <input type="checkbox" id="chk-proj-axes" checked>
+                <span class="chk-custom"></span>
+                <span>Chiếu lên các trục: 
+                  <strong class="text-red">Mx(x;0;0)</strong>, 
+                  <strong class="text-yellow">My(0;y;0)</strong>, 
+                  <strong class="text-green">Mz(0;0;z)</strong>
+                </span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chk-proj-planes" checked>
+                <span class="chk-custom"></span>
+                <span>Chiếu lên các mặt: 
+                  <strong>Mxy(x;y;0)</strong>, 
+                  <strong>Myz(0;y;z)</strong>, 
+                  <strong>Mzx(x;0;z)</strong>
+                </span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chk-point-box" checked>
+                <span class="chk-custom"></span>
+                <span>Hộp chữ nhật tạo bởi điểm M và gốc O (Bounding Box)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: LUYỆN TẬP & TRẮC NGHIỆM GẮN TRỤC -->
+        <div id="panel-quiz" class="tab-content">
+          <div class="section-card">
+            <div class="card-header">
+              <i class="fa-solid fa-clipboard-question text-primary"></i>
+              <h3>Luyện Tập Phương Pháp Gắn Trục & Kiến Thức PDF</h3>
+            </div>
+            <p class="text-sm text-muted">
+              Các câu hỏi trắc nghiệm bám sát nội dung tài liệu học tập của Cô Phùng Thị Hiền:
+            </p>
+
+            <div class="quiz-container" id="quiz-container">
+              <!-- Quiz items loaded by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: TIỆN ÍCH TÍNH TOÁN & CẨM NANG CASIO (BỔ SUNG THEO PDF) -->
+        <div id="panel-tools" class="tab-content">
+          
+          <!-- TOOL 1: HÌNH CHIẾU & ĐỐI XỨNG -->
+          <div class="section-card" style="border-color: rgba(56, 189, 248, 0.4);">
+            <div class="card-header">
+              <i class="fa-solid fa-magic text-primary"></i>
+              <h3>1. Tra Cứu Hình Chiếu & Đối Xứng Của Điểm</h3>
+            </div>
+            <div class="snap-hint-banner" style="background: #eff6ff; border-color: #bfdbfe; color: #1e40af; font-size:11px;">
+              <span><strong>Mẹo thần chú Cô Hiền:</strong><br>
+              • <em>Hình chiếu:</em> <strong>"Thiếu cái gì thì cái đó bằng 0"</strong><br>
+              • <em>Đối xứng:</em> <strong>"Thiếu cái gì thì cái đó ĐỔI DẤU"</strong></span>
+            </div>
+
+            <div style="margin: 10px 0;">
+              <span class="text-sm text-muted">Nhập tọa độ điểm \(M(x; y; z)\):</span>
+              <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top:4px;">
+                <input type="number" id="inp-tool-x" value="5" class="tool-input" placeholder="x">
+                <input type="number" id="inp-tool-y" value="-4" class="tool-input" placeholder="y">
+                <input type="number" id="inp-tool-z" value="10" class="tool-input" placeholder="z">
+              </div>
+              <div style="display:flex; gap:6px; margin-top:8px;">
+                <button class="btn-sub" id="btn-calc-projections" style="flex:1;">
+                  <i class="fa-solid fa-bolt"></i> Tra cứu ngay
+                </button>
+                <button class="btn-sub" id="btn-random-point" style="width:40px;" title="Điểm ngẫu nhiên">
+                  🎲
+                </button>
+                <button class="btn-sub" id="btn-draw-point-tool" style="flex:1; border-color: var(--color-accent);">
+                  <i class="fa-solid fa-cube"></i> Vẽ lên 3D
+                </button>
+              </div>
+            </div>
+
+            <!-- Result table for Projections & Symmetries -->
+            <div class="coords-table-wrapper" style="max-height: 220px; overflow-y:auto;">
+              <table class="coords-table" id="table-projections">
+                <thead>
+                  <tr>
+                    <th>Phép Chiếu / Đối Xứng</th>
+                    <th>Tọa Độ Kết Quả</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-projections">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TOOL 2: TÌM ĐỈNH THỨ 4 HÌNH BÌNH HÀNH -->
+          <div class="section-card" style="border-color: rgba(16, 185, 129, 0.4);">
+            <div class="card-header">
+              <i class="fa-solid fa-draw-polygon text-success"></i>
+              <h3>2. Tìm Tọa Độ Đỉnh D Của Hình Bình Hành ABCD</h3>
+            </div>
+            <p class="text-sm text-muted" style="margin-bottom:6px;">
+              Công thức nhanh: <strong class="text-green">\(D = A + C - B\)</strong><br>
+              <em>(Đỉnh cần tìm = Tổng 2 đỉnh kề - Đỉnh đối diện)</em>
+            </p>
+
+            <div style="display:flex; flex-direction:column; gap:6px; margin: 8px 0;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="width:30px; font-weight:700; color:var(--color-accent); font-size:12px;">A:</span>
+                <input type="number" id="inp-para-ax" value="1" class="tool-input-mini" placeholder="x">
+                <input type="number" id="inp-para-ay" value="0" class="tool-input-mini" placeholder="y">
+                <input type="number" id="inp-para-az" value="3" class="tool-input-mini" placeholder="z">
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="width:30px; font-weight:700; color:var(--color-oy); font-size:12px;">B:</span>
+                <input type="number" id="inp-para-bx" value="2" class="tool-input-mini" placeholder="x">
+                <input type="number" id="inp-para-by" value="3" class="tool-input-mini" placeholder="y">
+                <input type="number" id="inp-para-bz" value="-4" class="tool-input-mini" placeholder="z">
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="width:30px; font-weight:700; color:var(--color-oz); font-size:12px;">C:</span>
+                <input type="number" id="inp-para-cx" value="-3" class="tool-input-mini" placeholder="x">
+                <input type="number" id="inp-para-cy" value="1" class="tool-input-mini" placeholder="y">
+                <input type="number" id="inp-para-cz" value="2" class="tool-input-mini" placeholder="z">
+              </div>
+            </div>
+
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <button class="btn-optimal-snap" id="btn-calc-parallelogram" style="padding:8px 12px; font-size:12px;">
+                <i class="fa-solid fa-calculator"></i> Tính Đỉnh D
+              </button>
+              <button class="btn-sub" id="btn-load-vd-parallelogram" style="font-size:11px;">
+                Nạp Ví dụ 1 (Trang 8)
+              </button>
+            </div>
+
+            <div id="para-result-box" style="margin-top:10px; padding:10px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:var(--radius-sm); font-size:12px; color:#065f46; display:none;">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- TOOL 3: TÍCH VÔ HƯỚNG & GÓC GIỮA 2 VECTƠ -->
+          <div class="section-card">
+            <div class="card-header">
+              <i class="fa-solid fa-arrows-split-up-and-left text-accent"></i>
+              <h3>3. Tích Vô Hướng & Góc Giữa 2 Vectơ (Bài 6)</h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px; margin: 8px 0;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="width:30px; font-weight:700; color:#ef4444; font-size:12px;">\(\vec{u}\):</span>
+                <input type="number" id="inp-vec-ux" value="1" class="tool-input-mini">
+                <input type="number" id="inp-vec-uy" value="2" class="tool-input-mini">
+                <input type="number" id="inp-vec-uz" value="2" class="tool-input-mini">
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="width:30px; font-weight:700; color:#10b981; font-size:12px;">\(\vec{v}\):</span>
+                <input type="number" id="inp-vec-vx" value="2" class="tool-input-mini">
+                <input type="number" id="inp-vec-vy" value="-2" class="tool-input-mini">
+                <input type="number" id="inp-vec-vz" value="1" class="tool-input-mini">
+              </div>
+            </div>
+            <button class="btn-sub" id="btn-calc-dotproduct" style="width:100%; border-color:var(--color-accent); margin-top:4px;">
+              <i class="fa-solid fa-calculator"></i> Tính Tích Vô Hướng & Góc \(\alpha\)
+            </button>
+            <div id="dot-result-box" style="margin-top:8px; padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:var(--radius-sm); font-size:12px; color:#0f172a; line-height:1.6; display:none;">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- TOOL 4: CẨM NANG BẤM MÁY TÍNH CASIO -->
+          <div class="section-card">
+            <div class="card-header">
+              <i class="fa-solid fa-keyboard text-yellow"></i>
+              <h3>4. Mẹo Bấm Máy Tính Casio 580VNX & 570VN</h3>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; font-size:11px;">
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:8px; border-radius:var(--radius-sm); border-top:2px solid #2563eb; color:#0f172a;">
+                <strong style="color:#1d4ed8;">Casio FX-580VN X:</strong><br>
+                • <strong>B1 (Nhập):</strong><br>
+                <code>Menu</code> \(\to\) <code>5</code> \(\to\) <code>1</code> \(\to\) <code>3</code> (Vectơ A)<br>
+                <code>AC</code> \(\to\) <code>Menu 5 2 3</code> (Vectơ B)<br>
+                • <strong>B2 (Phép tính):</strong><br>
+                <code>OPTN</code> \(\to\) <code>3</code>: VctA<br>
+                <code>OPTN</code> \(\to\) <code>4</code>: VctB<br>
+                • <strong>Tích vô hướng:</strong><br>
+                <code>VctA</code> \(\to\) <code>OPTN ↓ 2</code> \(\to\) <code>VctB</code><br>
+                • <strong>Góc giữa 2 vectơ:</strong><br>
+                <code>OPTN ↓ 3</code> (Angle)
+              </div>
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:8px; border-radius:var(--radius-sm); border-top:2px solid #d97706; color:#0f172a;">
+                <strong style="color:#b45309;">Casio FX-570VN Plus:</strong><br>
+                • <strong>B1 (Nhập):</strong><br>
+                <code>Mode</code> \(\to\) <code>8</code> \(\to\) <code>1</code> \(\to\) <code>1</code> (Vectơ A)<br>
+                <code>AC</code> \(\to\) <code>Mode 8 2 1</code> (Vectơ B)<br>
+                • <strong>B2 (Phép tính):</strong><br>
+                <code>Shift 5 3</code>: VctA<br>
+                <code>Shift 5 4</code>: VctB<br>
+                • <strong>Tích vô hướng:</strong><br>
+                <code>VctA</code> \(\to\) <code>Shift 5 7 (Dot)</code> \(\to\) <code>VctB</code>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </aside>
+
+      <!-- RIGHT 3D VIEWPORT -->
+      <main class="viewport-container">
+        <!-- 3D Canvas -->
+        <div id="canvas-container"></div>
+
+        <!-- 3D HUD / Viewport Overlay Controls -->
+        <div class="viewport-hud top-right">
+          <div class="hud-group">
+            <button class="hud-btn" id="btn-view-iso" title="Góc phối cảnh chuẩn">
+              <i class="fa-solid fa-compass"></i> 3D Chuẩn
+            </button>
+            <button class="hud-btn" id="btn-view-top" title="Hình chiếu từ trên (Mặt phẳng Oxy)">
+              Oxy (Trên)
+            </button>
+            <button class="hud-btn" id="btn-view-front" title="Mặt phẳng Oyz">
+              Oyz (Bên)
+            </button>
+            <button class="hud-btn" id="btn-view-side" title="Mặt phẳng Ozx">
+              Ozx (Trước)
+            </button>
+            <button class="hud-btn" id="btn-reset-cam" title="Đặt lại góc nhìn">
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+          </div>
+          <div class="hud-group">
+            <button class="hud-btn toggle-active" id="btn-boost-axes" title="Tăng độ đậm và rõ nét của 3 trục">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> 3 Trục Đậm Rõ
+            </button>
+            <button class="hud-btn" id="btn-toggle-autorotate" title="Tự động xoay quanh">
+              <i class="fa-solid fa-rotate"></i> Tự xoay
+            </button>
+            <button class="hud-btn toggle-active" id="btn-toggle-grid" title="Hiện lưới tọa độ">
+              <i class="fa-solid fa-border-all"></i> Lưới
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive snap hint toast overlay -->
+        <div class="viewport-toast" id="viewport-toast" style="display: none;">
+          <i class="fa-solid fa-hand-pointer"></i> 
+          <span>Đang ở chế độ gắn trục: Click vào bất kỳ đỉnh nào của hình để đặt gốc O!</span>
+        </div>
+
+        <!-- Bottom Legend Bar -->
+        <div class="viewport-legend">
+          <div class="legend-item">
+            <span class="legend-color legend-blue"></span>
+            <span>3 Trục Ox, Oy, Oz: <strong class="text-blue">Xanh Lam SGK</strong></span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color legend-x"></span>
+            <span>Vectơ đơn vị: <strong class="text-red">\(\vec{i} = (1; 0; 0)\)</strong></span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color legend-y"></span>
+            <span>Vectơ đơn vị: <strong class="text-yellow">\(\vec{j} = (0; 1; 0)\)</strong></span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color legend-z"></span>
+            <span>Vectơ đơn vị: <strong class="text-green">\(\vec{k} = (0; 0; 1)\)</strong></span>
+          </div>
+          <div class="legend-item legend-guide">
+            <i class="fa-solid fa-mouse"></i> Chuột trái: Xoay 3D | Cuộn chuột: Phóng to/Thu nhỏ | Chuột phải: Di chuyển
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div class="modal-backdrop" id="help-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-circle-question text-primary"></i> Hướng Dẫn Sử Dụng Web Oxyz MathLab</h3>
+        <button class="modal-close" id="btn-close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h4>1. Khám phá Hệ Trục Oxyz Chuẩn (Tab 1)</h4>
+        <p>Mô phỏng ba trục Ox, Oy, Oz đôi một vuông góc đúng như hình SGK Toán 12. Xem 3 vectơ đơn vị $\vec{i}, \vec{j}, \vec{k}$ và bật tắt các mặt phẳng tọa độ $(Oxy), (Oyz), (Ozx)$.</p>
+
+        <h4>2. Thao Tác Gắn Trục Vào Hình Không Gian (Tab 2)</h4>
+        <p>• <strong>Bước 1:</strong> Chọn hình đa diện (Hình hộp, chóp có cạnh bên vuông góc đáy, chóp đều, lăng trụ...).</p>
+        <p>• <strong>Bước 2:</strong> Điều chỉnh kích thước $a, b, c, h$ bằng thanh trượt.</p>
+        <p>• <strong>Bước 3:</strong> Click trực tiếp vào bất kỳ đỉnh nào trên mô hình 3D (hoặc bấm nút ở cột bên trái) để di chuyển hệ trục $Oxyz$ tới đỉnh đó.</p>
+        <p>• <strong>Bước 4:</strong> Bảng tọa độ tự động tính toán lại toàn bộ tọa độ các đỉnh theo gốc mới.</p>
+        <p>• Bấm <strong>⚡ Gắn Trục Tối Ưu</strong> để máy tính chỉ ra đỉnh thuận lợi nhất để giải toán!</p>
+
+        <h4>3. Khảo Sát Tọa Độ Điểm M (Tab 3)</h4>
+        <p>Kéo các thanh trượt $x, y, z$ để quan sát đường gióng hình chiếu và khối hộp chữ nhật định vị điểm $M(x; y; z)$.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="btn-modal-gotit">Đã Hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+/**
+ * OXYZ MATHLAB 12 - Hệ Trục Tọa Độ Trong Không Gian & Phương Pháp Gắn Trục
+ * Fully interactive 3D Web Application for Vietnamese High School Mathematics
+ */
+
+// --- Global State & Configuration ---
+const STATE = {
+  activeTab: 'tab-axes',
+  
+  // Camera & View
+  autoRotate: false,
+  showGrid: true,
+  showLabels: true,
+  unitVectorPulse: false,
+
+  // Unit Vector & Axes Prominence
+  vectorScale: 1.5,
+  axisThickness: 1.6, // Multiplier for 3D solid axes thickness
+  showRightAngles: true,
+  showTicks: true,
+  showLeaderLines: true,
+  highlightedVector: null, // 'i', 'j', 'k' or null
+
+  // Planes visibility
+  showPlaneOxy: true,
+  showPlaneOyz: false,
+  showPlaneOzx: false,
+
+  // Shape & Coordinate Snapping
+  currentShape: 'box', // 'box', 'pyramid-rect', 'pyramid-triangle', 'pyramid-regular', 'prism-tri'
+  shapeParams: {
+    a: 4, // Ox direction length
+    b: 5, // Oy direction width
+    c: 3, // Oz direction height (or h)
+    h: 4  // height
+  },
+  currentOrigin: 'A', // Node identifier currently chosen as origin
+
+  // Point M Exploration
+  pointM: { x: 3, y: 4, z: 5 },
+  showProjAxes: true,
+  showProjPlanes: true,
+  showPointBox: true
+};
+
+// Math to 3D coordinate converter
+// Math: Ox = Red (Forward-Left), Oy = Yellow (Right), Oz = Green (Vertical Up)
+// Three.js: X = Right, Y = Up, Z = Forward
+function mathToThree(x, y, z) {
+  return new THREE.Vector3(y, z, x);
+}
+
+function threeToMath(v) {
+  return { x: v.z, y: v.x, z: v.y };
+}
+
+// --- Three.js Globals ---
+let scene, camera, renderer, controls;
+let container;
+let axesGroup, shapeGroup, pointMGroup, planesGroup, gridHelper;
+let raycaster, mouse;
+let clickableVertexMeshes = [];
+let hoveredVertex = null;
+
+// --- Initialization ---
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('embed') === '1') {
+    document.body.classList.add('embed-mode');
+  }
+
+  initThree();
+  initUI();
+  initMathJaxKaTeX();
+  renderCurrentShape();
+  updatePointMView();
+
+  const initialTab = params.get('tab');
+  if (initialTab) {
+    const tabBtn = document.querySelector(`.nav-btn[data-tab="${initialTab}"]`);
+    if (tabBtn) tabBtn.click();
+  }
+
+  // Listen for parent commands when embedded in TOÁN CÔ HIỀN
+  window.addEventListener('message', (event) => {
+    const data = event.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'switchTab' && data.tab) {
+      const tabBtn = document.querySelector(`.nav-btn[data-tab="${data.tab}"]`);
+      if (tabBtn) tabBtn.click();
+    } else if (data.type === 'resize') {
+      onWindowResize();
+    }
+  });
+
+  setTimeout(onWindowResize, 80);
+  animate();
+});
+
+// --- Initialize Three.js Scene ---
+function initThree() {
+  container = document.getElementById('canvas-container');
+  const width = container.clientWidth || window.innerWidth || 800;
+  const height = container.clientHeight || window.innerHeight || 600;
+
+  // Scene - Crisp White Textbook Background
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xffffff);
+
+  // Camera - Default eye-level focus on Oxyz & Unit Vectors (SGK Textbook View)
+  camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+  camera.position.set(4.6, 2.6, 5.2);
+
+  // Renderer
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  container.appendChild(renderer.domElement);
+
+  // OrbitControls
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.target.set(0.4, 0.7, 0.4);
+  controls.maxDistance = 60;
+  controls.minDistance = 1.2;
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+  scene.add(ambientLight);
+
+  const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
+  dirLight1.position.set(15, 25, 20);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.4);
+  dirLight2.position.set(-15, -10, -15);
+  scene.add(dirLight2);
+
+  // Grid - Subtle light slate grid on white background
+  gridHelper = new THREE.GridHelper(24, 24, 0xcbd5e1, 0xe2e8f0);
+  gridHelper.position.y = 0;
+  scene.add(gridHelper);
+
+  // Raycaster & Mouse
+  raycaster = new THREE.Raycaster();
+  mouse = new THREE.Vector2();
+
+  // Create Groups
+  axesGroup = new THREE.Group();
+  scene.add(axesGroup);
+
+  shapeGroup = new THREE.Group();
+  scene.add(shapeGroup);
+
+  pointMGroup = new THREE.Group();
+  scene.add(pointMGroup);
+
+  planesGroup = new THREE.Group();
+  scene.add(planesGroup);
+
+  // Build Default Components
+  buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+  buildCoordinatePlanes();
+
+  // Event Listeners
+  window.addEventListener('resize', onWindowResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => onWindowResize());
+    ro.observe(container);
+  }
+  container.addEventListener('mousemove', onMouseMove);
+  container.addEventListener('click', onCanvasClick);
+}
+
+// --- Window Resize ---
+function onWindowResize() {
+  if (!container || !renderer || !camera) return;
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+  if (!width || !height) return;
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(width, height);
+}
+
+// --- Raycaster Interactions ---
+function onMouseMove(event) {
+  const rect = container.getBoundingClientRect();
+  mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+  if (STATE.activeTab === 'tab-snap' && clickableVertexMeshes.length > 0) {
+    raycaster.setFromCamera(mouse, camera);
+    const intersects = raycaster.intersectObjects(clickableVertexMeshes);
+
+    if (intersects.length > 0) {
+      const hit = intersects[0].object;
+      if (hoveredVertex !== hit) {
+        if (hoveredVertex) hoveredVertex.material.emissive.setHex(0x000000);
+        hoveredVertex = hit;
+        hoveredVertex.material.emissive.setHex(0x38bdf8);
+        container.style.cursor = 'pointer';
+      }
+    } else {
+      if (hoveredVertex) {
+        hoveredVertex.material.emissive.setHex(0x000000);
+        hoveredVertex = null;
+      }
+      container.style.cursor = 'default';
+    }
+  } else {
+    container.style.cursor = 'default';
+  }
+}
+
+function onCanvasClick(event) {
+  if (STATE.activeTab !== 'tab-snap') return;
+  raycaster.setFromCamera(mouse, camera);
+  const intersects = raycaster.intersectObjects(clickableVertexMeshes);
+  if (intersects.length > 0) {
+    const clickedMesh = intersects[0].object;
+    const vertexName = clickedMesh.userData.vertexName;
+    if (vertexName) {
+      setOriginVertex(vertexName);
+    }
+  }
+}
+
+// --- Build Standard Oxyz Axes with Prominent Solid Unit Vectors & 3D Solid Axes ---
+function buildStandardAxes(origin = new THREE.Vector3(0,0,0), totalAxisLength = 7.5) {
+  // Clear previous axes
+  while (axesGroup.children.length > 0) {
+    const obj = axesGroup.children[0];
+    axesGroup.remove(obj);
+  }
+
+  // Unit vector physical length in 3D:
+  const uLen = 1.0 * (STATE.vectorScale || 1.5);
+  const thickMult = STATE.axisThickness || 1.6;
+
+  // Directions in Three.js coordinates:
+  // Math Ox -> Three +Z
+  // Math Oy -> Three +X
+  // Math Oz -> Three +Y
+  const dirX = new THREE.Vector3(0, 0, 1);
+  const dirY = new THREE.Vector3(1, 0, 0);
+  const dirZ = new THREE.Vector3(0, 1, 0);
+
+  // 1. CHUẨN SGK TOÁN 12: CẢ BA TRỤC Ox, Oy, Oz LÀ MÀU XANH LAM (ROYAL BLUE) RÕ NÉT
+  const axisColor = 0x2563eb;       // Royal Blue #2563eb
+  const axisEmissive = 0x1d4ed8;    // Glowing deep blue #1d4ed8
+  const axisRadius = 0.048 * thickMult;
+  const endHeadRadius = 0.17 * thickMult;
+  const endHeadLength = 0.52;
+
+  // 2. VECTƠ ĐƠN VỊ ĐẶC 3D (Độ dài chuẩn 1.0) NỔI BẬT NẰM TRÊN 3 TRỤC:
+  // - Vectơ i (trục Ox): ĐỎ RỰC (#ef4444)
+  // - Vectơ j (trục Oy): VÀNG HỔ PHÁCH (#f59e0b)
+  // - Vectơ k (trục Oz): XANH LỤC (#10b981)
+  const colorX = 0xef4444;
+  const colorY = 0xf59e0b;
+  const colorZ = 0x10b981;
+
+  // Helper: Create 3D Solid Unit Vector Mesh (Cylinder shaft + Cone head)
+  function createSolidUnitVector(dir, color, emissiveColor, length, vectorName) {
+    const g = new THREE.Group();
+    g.name = `unitVector_${vectorName}`;
+
+    const headLength = 0.44;
+    const headRadius = 0.20 * thickMult;
+    const shaftRadius = 0.092 * thickMult; // Dày dặn, to gấp đôi thân trục xanh lam
+    const shaftLength = Math.max(0.1, length - headLength);
+
+    const isHighlighted = (STATE.highlightedVector === vectorName);
+    const mat = new THREE.MeshStandardMaterial({
+      color: isHighlighted ? 0xffffff : color,
+      emissive: isHighlighted ? color : emissiveColor,
+      roughness: 0.15,
+      metalness: 0.35
+    });
+
+    // Shaft (Cylinder)
+    const shaftGeo = new THREE.CylinderGeometry(shaftRadius, shaftRadius, shaftLength, 28);
+    const shaft = new THREE.Mesh(shaftGeo, mat);
+    shaft.position.y = shaftLength / 2;
+
+    // Head (Cone)
+    const headGeo = new THREE.ConeGeometry(headRadius, headLength, 32);
+    const head = new THREE.Mesh(headGeo, mat);
+    head.position.y = shaftLength + headLength / 2;
+
+    const arrowGroup = new THREE.Group();
+    arrowGroup.add(shaft);
+    arrowGroup.add(head);
+
+    // Orient from (0, 1, 0) to dir
+    arrowGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    arrowGroup.position.copy(origin);
+    g.add(arrowGroup);
+
+    return g;
+  }
+
+  // 1. Thêm 3 Vectơ đơn vị dạng khối 3D đặc rực rỡ
+  const unitGroup = new THREE.Group();
+  unitGroup.name = 'unitVectors';
+  unitGroup.add(createSolidUnitVector(dirX, colorX, 0x7f1d1d, uLen, 'i'));
+  unitGroup.add(createSolidUnitVector(dirY, colorY, 0x78350f, uLen, 'j'));
+  unitGroup.add(createSolidUnitVector(dirZ, colorZ, 0x064e3b, uLen, 'k'));
+  axesGroup.add(unitGroup);
+
+  // 2. Thêm 3 trục tọa độ Ox, Oy, Oz dạng khối trụ 3D màu XANH LAM ĐẬM RÕ NÉT
+  function createSolidAxisAndEnd(dir, axisName) {
+    const g = new THREE.Group();
+
+    // (A) Chiều âm: Khối trụ mảnh màu xám nhạt định hướng không gian
+    const negLength = 2.8;
+    const negRadius = axisRadius * 0.55;
+    const negGeo = new THREE.CylinderGeometry(negRadius, negRadius, negLength, 16);
+    const negMat = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8,
+      roughness: 0.5,
+      metalness: 0.1
+    });
+    const negCyl = new THREE.Mesh(negGeo, negMat);
+    negCyl.position.y = -negLength / 2;
+    const negGroup = new THREE.Group();
+    negGroup.add(negCyl);
+    negGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    negGroup.position.copy(origin);
+    g.add(negGroup);
+
+    // (B) Thân trục dương: Khối trụ 3D màu XANH LAM từ sau đầu vectơ đơn vị (uLen) đến hết chiều dài trục
+    const posStart = uLen;
+    const posEnd = totalAxisLength - endHeadLength;
+    const posLength = Math.max(0.1, posEnd - posStart);
+
+    const posGeo = new THREE.CylinderGeometry(axisRadius, axisRadius, posLength, 24);
+    const posMat = new THREE.MeshStandardMaterial({
+      color: axisColor,
+      emissive: axisEmissive,
+      roughness: 0.2,
+      metalness: 0.5
+    });
+    const posCyl = new THREE.Mesh(posGeo, posMat);
+    posCyl.position.y = posStart + posLength / 2;
+
+    // (C) Mũi tên nón màu XANH LAM sắc nét ở đầu mút (x, y, z)
+    const coneGeo = new THREE.ConeGeometry(endHeadRadius, endHeadLength, 32);
+    const coneHead = new THREE.Mesh(coneGeo, posMat);
+    coneHead.position.y = posEnd + endHeadLength / 2;
+
+    const mainAxisGroup = new THREE.Group();
+    mainAxisGroup.add(posCyl);
+    mainAxisGroup.add(coneHead);
+    mainAxisGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    mainAxisGroup.position.copy(origin);
+    g.add(mainAxisGroup);
+
+    // (D) Nhãn tên trục (x, y, z) màu đen đậm chuẩn SGK
+    const endPos = origin.clone().add(dir.clone().multiplyScalar(totalAxisLength + 0.65));
+    const labelSprite = createTextSprite(axisName, {
+      fontSize: 44,
+      fontColor: '#0f172a',
+      bold: true,
+      scale: 1.45
+    });
+    labelSprite.position.copy(endPos);
+    g.add(labelSprite);
+
+    return g;
+  }
+
+  // Cả ba trục Ox, Oy, Oz đều dùng khối màu xanh lam chuẩn SGK
+  axesGroup.add(createSolidAxisAndEnd(dirX, 'x'));
+  axesGroup.add(createSolidAxisAndEnd(dirY, 'y'));
+  axesGroup.add(createSolidAxisAndEnd(dirZ, 'z'));
+
+  // 3. Tick Marks tại mốc đơn vị 1.0 (vòng tròn xám đậm và số 1)
+  if (STATE.showTicks) {
+    function addTickMark(dir, axisName) {
+      const tickPos = origin.clone().add(dir.clone().multiplyScalar(uLen));
+      
+      // Ring
+      const ringGeo = new THREE.TorusGeometry(0.13, 0.02, 12, 24);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.position.copy(tickPos);
+      ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+      axesGroup.add(ring);
+
+      // Label "1"
+      const tickLabel = createTextSprite('1', { fontSize: 24, fontColor: '#0f172a', bold: true, scale: 0.7 });
+      tickLabel.position.copy(tickPos.clone().add(new THREE.Vector3(0.18, 0.18, 0.18)));
+      axesGroup.add(tickLabel);
+    }
+    addTickMark(dirX, 'x');
+    addTickMark(dirY, 'y');
+    addTickMark(dirZ, 'z');
+  }
+
+  // 4. Ký hiệu góc vuông 90 độ tại gốc O
+  if (STATE.showRightAngles) {
+    const s = 0.35; // kích thước hình vuông góc vuông
+    const raMat = new THREE.LineBasicMaterial({ color: 0x2563eb, linewidth: 2 });
+
+    // Giữa Ox (Three +Z) và Oy (Three +X)
+    const ptsXY = [
+      origin.clone().add(new THREE.Vector3(0, 0, s)),
+      origin.clone().add(new THREE.Vector3(s, 0, s)),
+      origin.clone().add(new THREE.Vector3(s, 0, 0))
+    ];
+    const lineXY = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsXY), raMat);
+    axesGroup.add(lineXY);
+
+    // Giữa Oy (Three +X) và Oz (Three +Y)
+    const ptsYZ = [
+      origin.clone().add(new THREE.Vector3(s, 0, 0)),
+      origin.clone().add(new THREE.Vector3(s, s, 0)),
+      origin.clone().add(new THREE.Vector3(0, s, 0))
+    ];
+    const lineYZ = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsYZ), raMat);
+    axesGroup.add(lineYZ);
+
+    // Giữa Oz (Three +Y) và Ox (Three +Z)
+    const ptsZX = [
+      origin.clone().add(new THREE.Vector3(0, s, 0)),
+      origin.clone().add(new THREE.Vector3(0, s, s)),
+      origin.clone().add(new THREE.Vector3(0, 0, s))
+    ];
+    const lineZX = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsZX), raMat);
+    axesGroup.add(lineZX);
+  }
+
+  // 5. Hộp chú thích vectơ đơn vị: bố trí thoáng, chuẩn vị trí SGK, không đè lấn nhau
+  if (STATE.showLabels && STATE.activeTab === 'tab-axes') {
+    // Vectơ k = (0; 0; 1) trên Oz (Three +Y): Nằm bên phải trục Oz
+    const tipK = origin.clone().add(new THREE.Vector3(0, uLen, 0));
+    const boxKPos = origin.clone().add(new THREE.Vector3(1.7, uLen + 0.1, 0));
+    const boxSpriteK = createVectorBoxSprite('k', '(0; 0; 1)', '#10b981');
+    boxSpriteK.position.copy(boxKPos);
+    axesGroup.add(boxSpriteK);
+
+    // Vectơ j = (0; 1; 0) trên Oy (Three +X): Nằm bên dưới trục Oy
+    const tipJ = origin.clone().add(new THREE.Vector3(uLen, 0, 0));
+    const boxJPos = origin.clone().add(new THREE.Vector3(uLen + 0.9, -0.65, 0.3));
+    const boxSpriteJ = createVectorBoxSprite('j', '(0; 1; 0)', '#f59e0b');
+    boxSpriteJ.position.copy(boxJPos);
+    axesGroup.add(boxSpriteJ);
+
+    // Vectơ i = (1; 0; 0) trên Ox (Three +Z): Nằm bên trái trục Ox
+    const tipI = origin.clone().add(new THREE.Vector3(0, 0, uLen));
+    const boxIPos = origin.clone().add(new THREE.Vector3(-1.6, 0.15, uLen + 0.4));
+    const boxSpriteI = createVectorBoxSprite('i', '(1; 0; 0)', '#ef4444');
+    boxSpriteI.position.copy(boxIPos);
+    axesGroup.add(boxSpriteI);
+
+    // Đường gióng đứt nét nối từ mũi tên vectơ đến hộp chú thích
+    if (STATE.showLeaderLines) {
+      const leaderMat = new THREE.LineDashedMaterial({
+        color: 0x475569,
+        dashSize: 0.12,
+        gapSize: 0.08,
+        transparent: true,
+        opacity: 0.85
+      });
+
+      function addLeaderLine(p1, p2) {
+        const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+        const line = new THREE.Line(geo, leaderMat);
+        line.computeLineDistances();
+        axesGroup.add(line);
+      }
+
+      addLeaderLine(tipK, boxKPos.clone().add(new THREE.Vector3(-0.85, 0, 0)));
+      addLeaderLine(tipJ, boxJPos.clone().add(new THREE.Vector3(-0.65, 0.25, 0)));
+      addLeaderLine(tipI, boxIPos.clone().add(new THREE.Vector3(0.85, 0, 0)));
+    }
+  }
+
+  // 6. Gốc tọa độ O (Khối cầu đen đậm và chữ O in hoa chuẩn SGK)
+  const originSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(0.14, 20, 20),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 })
+  );
+  originSphere.position.copy(origin);
+  axesGroup.add(originSphere);
+
+  const oLabel = createTextSprite('O', {
+    fontSize: 38,
+    fontColor: '#0f172a',
+    bold: true,
+    scale: 1.25
+  });
+  oLabel.position.copy(origin.clone().add(new THREE.Vector3(-0.35, -0.35, -0.35)));
+  axesGroup.add(oLabel);
+}
+
+// --- Coordinate Planes (Oxy, Oyz, Ozx) ---
+function buildCoordinatePlanes() {
+  while (planesGroup.children.length > 0) {
+    planesGroup.remove(planesGroup.children[0]);
+  }
+
+  const planeSize = 8;
+  const half = planeSize / 2;
+
+  // Plane Oxy: math z=0 => Three Y = 0 (Horizontal plane)
+  const oxyGeo = new THREE.PlaneGeometry(planeSize, planeSize);
+  const oxyMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.15,
+    side: THREE.DoubleSide
+  });
+  const oxyMesh = new THREE.Mesh(oxyGeo, oxyMat);
+  oxyMesh.rotation.x = Math.PI / 2;
+  oxyMesh.position.set(half, 0, half);
+  oxyMesh.name = 'plane-oxy';
+  planesGroup.add(oxyMesh);
+
+  // Plane Oyz: math x=0 => Three Z = 0 (Vertical plane facing Z)
+  const oyzGeo = new THREE.PlaneGeometry(planeSize, planeSize);
+  const oyzMat = new THREE.MeshBasicMaterial({
+    color: 0xf59e0b,
+    transparent: true,
+    opacity: 0.15,
+    side: THREE.DoubleSide
+  });
+  const oyzMesh = new THREE.Mesh(oyzGeo, oyzMat);
+  oyzMesh.position.set(half, half, 0);
+  oyzMesh.name = 'plane-oyz';
+  planesGroup.add(oyzMesh);
+
+  // Plane Ozx: math y=0 => Three X = 0 (Vertical plane facing X)
+  const ozxGeo = new THREE.PlaneGeometry(planeSize, planeSize);
+  const ozxMat = new THREE.MeshBasicMaterial({
+    color: 0xef4444,
+    transparent: true,
+    opacity: 0.15,
+    side: THREE.DoubleSide
+  });
+  const ozxMesh = new THREE.Mesh(ozxGeo, ozxMat);
+  ozxMesh.rotation.y = Math.PI / 2;
+  ozxMesh.position.set(0, half, half);
+  ozxMesh.name = 'plane-ozx';
+  planesGroup.add(ozxMesh);
+
+  updatePlanesVisibility();
+}
+
+function updatePlanesVisibility() {
+  const oxy = planesGroup.getObjectByName('plane-oxy');
+  const oyz = planesGroup.getObjectByName('plane-oyz');
+  const ozx = planesGroup.getObjectByName('plane-ozx');
+
+  if (oxy) oxy.visible = STATE.showPlaneOxy;
+  if (oyz) oyz.visible = STATE.showPlaneOyz;
+  if (ozx) ozx.visible = STATE.showPlaneOzx;
+}
+
+// --- Text & Vector Sprite Generators ---
+function createTextSprite(text, options = {}) {
+  const fontSize = options.fontSize || 24;
+  const fontColor = options.fontColor || '#0f172a';
+  const bold = options.bold ? 'bold ' : '';
+  const scale = options.scale || 1.0;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+
+  ctx.font = `${bold}${fontSize}px 'Plus Jakarta Sans', sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Crisp white halo outline for readability on white background & over 3D meshes
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.strokeText(text, 128, 64);
+
+  ctx.fillStyle = fontColor;
+  ctx.fillText(text, 128, 64);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearFilter;
+  const spriteMaterial = new THREE.SpriteMaterial({ map: texture, transparent: true });
+  const sprite = new THREE.Sprite(spriteMaterial);
+  sprite.scale.set(scale * 1.6, scale * 0.8, 1);
+  return sprite;
+}
+
+// Generates the boxed label like in the textbook: [ \vec{k} = (0; 0; 1) ]
+function createVectorBoxSprite(vectorName, coordsText, accentColor) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 160;
+  const ctx = canvas.getContext('2d');
+
+  // Background white box with drop shadow & crisp dark border
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(14, 14, 484, 132);
+
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(14, 14, 484, 132);
+
+  // Left accent color strip (matching vector color: red, yellow, green)
+  ctx.fillStyle = accentColor || '#38bdf8';
+  ctx.fillRect(14, 14, 20, 132);
+
+  // Draw vector symbol with canvas lines to avoid Windows box glyph ▯
+  ctx.font = "italic bold 44px 'Plus Jakarta Sans', Arial, sans-serif";
+  ctx.fillStyle = '#0f172a';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+
+  const startX = 64;
+  const centerY = 80;
+  ctx.fillText(vectorName, startX, centerY);
+  const letterW = ctx.measureText(vectorName).width;
+
+  // Arrow above letter
+  const arrowY = centerY - 28;
+  const aStart = startX - 4;
+  const aEnd = startX + letterW + 8;
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(aStart, arrowY);
+  ctx.lineTo(aEnd, arrowY);
+  ctx.lineTo(aEnd - 8, arrowY - 6);
+  ctx.moveTo(aEnd, arrowY);
+  ctx.lineTo(aEnd - 8, arrowY + 6);
+  ctx.stroke();
+
+  // Draw " = (1; 0; 0)"
+  ctx.font = "bold 38px 'Plus Jakarta Sans', Arial, sans-serif";
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText(` = ${coordsText}`, aEnd + 12, centerY);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearFilter;
+  const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true });
+  const sprite = new THREE.Sprite(spriteMat);
+  sprite.scale.set(2.4, 0.75, 1);
+  return sprite;
+}
+
+// --- SHAPE DEFINITIONS & REAL-TIME COORDINATES CALCULATION ---
+// We define geometric shapes with their absolute world coordinates and topological edges
+const SHAPES_DATA = {
+  'box': {
+    name: 'Hình hộp chữ nhật',
+    params: [
+      { key: 'a', label: 'Dài (Ox): a', min: 2, max: 10, step: 0.5, default: 4 },
+      { key: 'b', label: 'Rộng (Oy): b', min: 2, max: 10, step: 0.5, default: 5 },
+      { key: 'c', label: 'Cao (Oz): c', min: 1.5, max: 10, step: 0.5, default: 3 }
+    ],
+    optimalOrigin: 'A',
+    optimalReason: 'Chọn đỉnh A vì có 3 cạnh xuất phát từ A đôi một vuông góc: AB ⊥ AD, AB ⊥ AA\', AD ⊥ AA\'. Lúc này tọa độ các đỉnh đều không âm.',
+    getVertices: (p) => ({
+      'A': { x: 0, y: 0, z: 0 },
+      'B': { x: p.a, y: 0, z: 0 },
+      'C': { x: p.a, y: p.b, z: 0 },
+      'D': { x: 0, y: p.b, z: 0 },
+      'A\'': { x: 0, y: 0, z: p.c },
+      'B\'': { x: p.a, y: 0, z: p.c },
+      'C\'': { x: p.a, y: p.b, z: p.c },
+      'D\'': { x: 0, y: p.b, z: p.c }
+    }),
+    edges: [
+      ['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'A'],
+      ['A\'', 'B\''], ['B\'', 'C\''], ['C\'', 'D\''], ['D\'', 'A\''],
+      ['A', 'A\''], ['B', 'B\''], ['C', 'C\''], ['D', 'D\'']
+    ]
+  },
+  'pyramid-rect': {
+    name: 'Hình chóp S.ABCD (SA ⊥ Đáy chữ nhật)',
+    params: [
+      { key: 'a', label: 'Cạnh AB: a', min: 2, max: 7, step: 0.5, default: 4 },
+      { key: 'b', label: 'Cạnh AD: b', min: 2, max: 7, step: 0.5, default: 5 },
+      { key: 'h', label: 'Chiều cao SA: h', min: 2, max: 7, step: 0.5, default: 4.5 }
+    ],
+    optimalOrigin: 'A',
+    optimalReason: 'Gắn gốc O tại chân đường cao A. Khi đó tia Ox dọc theo AB, Oy dọc theo AD, Oz dọc theo AS. Đây là cách gắn tự nhiên và tối ưu nhất.',
+    getVertices: (p) => ({
+      'A': { x: 0, y: 0, z: 0 },
+      'B': { x: p.a, y: 0, z: 0 },
+      'C': { x: p.a, y: p.b, z: 0 },
+      'D': { x: 0, y: p.b, z: 0 },
+      'S': { x: 0, y: 0, z: p.h }
+    }),
+    edges: [
+      ['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'A'],
+      ['S', 'A'], ['S', 'B'], ['S', 'C'], ['S', 'D']
+    ]
+  },
+  'pyramid-triangle': {
+    name: 'Hình chóp S.ABC (SA ⊥ (ABC), ΔABC vuông tại A)',
+    params: [
+      { key: 'a', label: 'Cạnh AB: a', min: 2, max: 7, step: 0.5, default: 4 },
+      { key: 'b', label: 'Cạnh AC: b', min: 2, max: 7, step: 0.5, default: 5 },
+      { key: 'h', label: 'Chiều cao SA: h', min: 2, max: 7, step: 0.5, default: 4 }
+    ],
+    optimalOrigin: 'A',
+    optimalReason: 'Gốc O tại A là tam diện vuông (AB ⊥ AC, SA ⊥ AB, SA ⊥ AC). Ox dọc theo AB, Oy dọc theo AC, Oz dọc theo AS.',
+    getVertices: (p) => ({
+      'A': { x: 0, y: 0, z: 0 },
+      'B': { x: p.a, y: 0, z: 0 },
+      'C': { x: 0, y: p.b, z: 0 },
+      'S': { x: 0, y: 0, z: p.h }
+    }),
+    edges: [
+      ['A', 'B'], ['B', 'C'], ['C', 'A'],
+      ['S', 'A'], ['S', 'B'], ['S', 'C']
+    ]
+  },
+  'pyramid-regular': {
+    name: 'Hình chóp tứ giác đều S.ABCD (SO ⊥ Đáy)',
+    params: [
+      { key: 'a', label: 'Cạnh đáy: a', min: 2, max: 6, step: 0.5, default: 4 },
+      { key: 'h', label: 'Chiều cao SO: h', min: 2, max: 6, step: 0.5, default: 5 }
+    ],
+    optimalOrigin: 'O',
+    optimalReason: 'Gắn gốc tại tâm đáy O. Đường cao SO chính là trục Oz. Trục Ox, Oy song song với các cạnh đáy hoặc đi qua trung điểm các cạnh.',
+    getVertices: (p) => {
+      const half = p.a / 2;
+      return {
+        'O': { x: 0, y: 0, z: 0 },
+        'A': { x: -half, y: -half, z: 0 },
+        'B': { x: half, y: -half, z: 0 },
+        'C': { x: half, y: half, z: 0 },
+        'D': { x: -half, y: half, z: 0 },
+        'S': { x: 0, y: 0, z: p.h }
+      };
+    },
+    edges: [
+      ['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'A'],
+      ['S', 'A'], ['S', 'B'], ['S', 'C'], ['S', 'D'],
+      ['S', 'O'], ['A', 'C'], ['B', 'D']
+    ]
+  },
+  'prism-tri': {
+    name: 'Lăng trụ đứng tam giác ABC.A\'B\'C\' (ΔABC vuông tại A)',
+    params: [
+      { key: 'a', label: 'Cạnh AB: a', min: 2, max: 6, step: 0.5, default: 4 },
+      { key: 'b', label: 'Cạnh AC: b', min: 2, max: 6, step: 0.5, default: 3.5 },
+      { key: 'c', label: 'Chiều cao AA\': c', min: 2, max: 6, step: 0.5, default: 5 }
+    ],
+    optimalOrigin: 'A',
+    optimalReason: 'Chọn đỉnh A có 3 góc vuông tại A: AB ⊥ AC, AA\' ⊥ AB, AA\' ⊥ AC. Ox ≡ AB, Oy ≡ AC, Oz ≡ AA\'.',
+    getVertices: (p) => ({
+      'A': { x: 0, y: 0, z: 0 },
+      'B': { x: p.a, y: 0, z: 0 },
+      'C': { x: 0, y: p.b, z: 0 },
+      'A\'': { x: 0, y: 0, z: p.c },
+      'B\'': { x: p.a, y: 0, z: p.c },
+      'C\'': { x: 0, y: p.b, z: p.c }
+    }),
+    edges: [
+      ['A', 'B'], ['B', 'C'], ['C', 'A'],
+      ['A\'', 'B\''], ['B\'', 'C\''], ['C\'', 'A\''],
+      ['A', 'A\''], ['B', 'B\''], ['C', 'C\'']
+    ]
+  }
+};
+
+// --- Render Current Selected Shape ---
+function renderCurrentShape() {
+  while (shapeGroup.children.length > 0) {
+    shapeGroup.remove(shapeGroup.children[0]);
+  }
+  clickableVertexMeshes = [];
+
+  if (STATE.activeTab === 'tab-axes') {
+    // Only standard axes visible in Tab 1
+    buildStandardAxes(new THREE.Vector3(0, 0, 0), 8);
+    controls.target.set(1.5, 1.5, 1.5);
+    return;
+  }
+
+  const shapeDef = SHAPES_DATA[STATE.currentShape];
+  if (!shapeDef) return;
+
+  const rawVertices = shapeDef.getVertices(STATE.shapeParams);
+
+  // If chosen origin doesn't exist in this shape, fallback to optimalOrigin
+  if (!rawVertices[STATE.currentOrigin]) {
+    STATE.currentOrigin = shapeDef.optimalOrigin;
+  }
+
+  // Calculate transformed coordinates relative to chosen origin:
+  // V_relative = V_world - Origin_world
+  const originWorld = rawVertices[STATE.currentOrigin];
+  const relativeCoords = {};
+
+  for (const vName in rawVertices) {
+    const v = rawVertices[vName];
+    relativeCoords[vName] = {
+      x: +(v.x - originWorld.x).toFixed(2),
+      y: +(v.y - originWorld.y).toFixed(2),
+      z: +(v.z - originWorld.z).toFixed(2)
+    };
+  }
+
+  // 1. Draw Edges
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x334155, linewidth: 2 });
+  shapeDef.edges.forEach(([v1, v2]) => {
+    if (rawVertices[v1] && rawVertices[v2]) {
+      const p1 = mathToThree(relativeCoords[v1].x, relativeCoords[v1].y, relativeCoords[v1].z);
+      const p2 = mathToThree(relativeCoords[v2].x, relativeCoords[v2].y, relativeCoords[v2].z);
+      const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+      const line = new THREE.Line(geo, edgeMat);
+      shapeGroup.add(line);
+    }
+  });
+
+  // 2. Draw Translucent Faces
+  // Create simple translucent mesh for depth perception
+  createShapeFaces(STATE.currentShape, relativeCoords);
+
+  // 3. Draw Vertex Spheres & Labels
+  const sphereGeo = new THREE.SphereGeometry(0.18, 16, 16);
+  for (const vName in relativeCoords) {
+    const coords = relativeCoords[vName];
+    const threePos = mathToThree(coords.x, coords.y, coords.z);
+    const isOrigin = (vName === STATE.currentOrigin);
+
+    const sphereMat = new THREE.MeshStandardMaterial({
+      color: isOrigin ? 0x10b981 : 0x38bdf8,
+      roughness: 0.3,
+      metalness: 0.2
+    });
+
+    const sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
+    sphereMesh.position.copy(threePos);
+    sphereMesh.userData = { vertexName: vName };
+    shapeGroup.add(sphereMesh);
+    clickableVertexMeshes.push(sphereMesh);
+
+    // Vertex Label Sprite (e.g. "A(0;0;0)" or "B(4;0;0)")
+    const labelText = STATE.showLabels ? `${vName} (${coords.x}; ${coords.y}; ${coords.z})` : vName;
+    const vLabel = createTextSprite(labelText, {
+      fontSize: 22,
+      fontColor: isOrigin ? '#047857' : '#0f172a',
+      bold: true,
+      scale: 1.0
+    });
+    vLabel.position.copy(threePos.clone().add(new THREE.Vector3(0, 0.35, 0)));
+    shapeGroup.add(vLabel);
+  }
+
+  // 4. Attach and Redraw Oxyz Axis at the Origin Node (0, 0, 0)
+  buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+
+  // Update Table & Controls
+  updateCoordinatesTable(relativeCoords);
+  updateOriginButtons();
+}
+
+// --- Create Translucent Faces for 3D Shapes ---
+function createShapeFaces(shapeKey, relativeCoords) {
+  let indices = [];
+  let orderedVertexKeys = [];
+
+  if (shapeKey === 'box') {
+    orderedVertexKeys = ['A', 'B', 'C', 'D', 'A\'', 'B\'', 'C\'', 'D\''];
+    indices = [
+      0, 1, 2,  0, 2, 3, // ABCD
+      4, 6, 5,  4, 7, 6, // A'B'C'D'
+      0, 5, 1,  0, 4, 5, // ABB'A'
+      1, 6, 2,  1, 5, 6, // BCC'B'
+      2, 7, 3,  2, 6, 7, // CDD'C'
+      3, 4, 0,  3, 7, 4  // DAA'D'
+    ];
+  } else if (shapeKey === 'pyramid-rect' || shapeKey === 'pyramid-regular') {
+    orderedVertexKeys = ['A', 'B', 'C', 'D', 'S'];
+    indices = [
+      0, 1, 2,  0, 2, 3, // Base
+      0, 4, 1, // SAB
+      1, 4, 2, // SBC
+      2, 4, 3, // SCD
+      3, 4, 0  // SDA
+    ];
+  } else if (shapeKey === 'pyramid-triangle') {
+    orderedVertexKeys = ['A', 'B', 'C', 'S'];
+    indices = [
+      0, 2, 1, // Base ABC
+      0, 1, 3, // SAB
+      1, 2, 3, // SBC
+      2, 0, 3  // SCA
+    ];
+  } else if (shapeKey === 'prism-tri') {
+    orderedVertexKeys = ['A', 'B', 'C', 'A\'', 'B\'', 'C\''];
+    indices = [
+      0, 1, 2, // ABC
+      3, 5, 4, // A'B'C'
+      0, 4, 1,  0, 3, 4,
+      1, 5, 2,  1, 4, 5,
+      2, 3, 0,  2, 5, 3
+    ];
+  }
+
+  if (orderedVertexKeys.length === 0) return;
+
+  const positions = [];
+  orderedVertexKeys.forEach(vKey => {
+    const c = relativeCoords[vKey];
+    if (c) {
+      const p = mathToThree(c.x, c.y, c.z);
+      positions.push(p.x, p.y, p.z);
+    }
+  });
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.12,
+    roughness: 0.8,
+    side: THREE.DoubleSide
+  });
+
+  const faceMesh = new THREE.Mesh(geo, mat);
+  shapeGroup.add(faceMesh);
+}
+
+// --- Coordinates Table & Origin Buttons ---
+function updateCoordinatesTable(relativeCoords) {
+  const tbody = document.getElementById('coords-table-body');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  for (const vName in relativeCoords) {
+    const coords = relativeCoords[vName];
+    const tr = document.createElement('tr');
+    if (vName === STATE.currentOrigin) {
+      tr.style.backgroundColor = 'rgba(16, 185, 129, 0.15)';
+    }
+
+    // General symbol formula
+    let formula = '';
+    if (vName === STATE.currentOrigin) {
+      formula = '(0; 0; 0) [Gốc O]';
+    } else {
+      formula = getGeneralCoordinateFormula(STATE.currentShape, vName, STATE.currentOrigin);
+    }
+
+    tr.innerHTML = `
+      <td><strong>${vName}</strong></td>
+      <td>(${coords.x}; ${coords.y}; ${coords.z})</td>
+      <td><code>${formula}</code></td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function getGeneralCoordinateFormula(shape, vName, origin) {
+  if (shape === 'box') {
+    if (origin === 'A') {
+      const map = {
+        'A': '(0; 0; 0)', 'B': '(a; 0; 0)', 'C': '(a; b; 0)', 'D': '(0; b; 0)',
+        'A\'': '(0; 0; c)', 'B\'': '(a; 0; c)', 'C\'': '(a; b; c)', 'D\'': '(0; b; c)'
+      };
+      return map[vName] || '';
+    }
+  } else if (shape === 'pyramid-rect') {
+    if (origin === 'A') {
+      const map = {
+        'A': '(0; 0; 0)', 'B': '(a; 0; 0)', 'C': '(a; b; 0)', 'D': '(0; b; 0)', 'S': '(0; 0; h)'
+      };
+      return map[vName] || '';
+    }
+  } else if (shape === 'pyramid-triangle') {
+    if (origin === 'A') {
+      const map = {
+        'A': '(0; 0; 0)', 'B': '(a; 0; 0)', 'C': '(0; b; 0)', 'S': '(0; 0; h)'
+      };
+      return map[vName] || '';
+    }
+  } else if (shape === 'pyramid-regular') {
+    if (origin === 'O') {
+      const map = {
+        'O': '(0; 0; 0)', 'A': '(-a/2; -a/2; 0)', 'B': '(a/2; -a/2; 0)',
+        'C': '(a/2; a/2; 0)', 'D': '(-a/2; a/2; 0)', 'S': '(0; 0; h)'
+      };
+      return map[vName] || '';
+    }
+  } else if (shape === 'prism-tri') {
+    if (origin === 'A') {
+      const map = {
+        'A': '(0; 0; 0)', 'B': '(a; 0; 0)', 'C': '(0; b; 0)',
+        'A\'': '(0; 0; c)', 'B\'': '(a; 0; c)', 'C\'': '(0; b; c)'
+      };
+      return map[vName] || '';
+    }
+  }
+  return 'Tọa độ tương đối';
+}
+
+function updateOriginButtons() {
+  const container = document.getElementById('origin-buttons-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const shapeDef = SHAPES_DATA[STATE.currentShape];
+  const vertices = shapeDef.getVertices(STATE.shapeParams);
+
+  for (const vName in vertices) {
+    const btn = document.createElement('button');
+    btn.className = `btn-origin-node ${vName === STATE.currentOrigin ? 'active' : ''}`;
+    btn.textContent = `Đỉnh ${vName}`;
+    btn.addEventListener('click', () => setOriginVertex(vName));
+    container.appendChild(btn);
+  }
+
+  // Update optimal reason
+  const reasonEl = document.getElementById('optimal-reason-text');
+  if (reasonEl) {
+    reasonEl.innerHTML = shapeDef.optimalReason;
+  }
+}
+
+function setOriginVertex(vName) {
+  STATE.currentOrigin = vName;
+  renderCurrentShape();
+  // Feedback toast
+  showToast(`Đã gắn hệ trục tọa độ Oxyz vào đỉnh ${vName}!`);
+}
+
+// --- TAB 3: KHẢO SÁT ĐIỂM M(x; y; z) & HÌNH CHIẾU ---
+function updatePointMView() {
+  while (pointMGroup.children.length > 0) {
+    pointMGroup.remove(pointMGroup.children[0]);
+  }
+
+  if (STATE.activeTab !== 'tab-point') return;
+
+  const { x, y, z } = STATE.pointM;
+  const threeM = mathToThree(x, y, z);
+  const threeO = new THREE.Vector3(0, 0, 0);
+
+  // Projections:
+  // Mx(x; 0; 0)
+  const threeMx = mathToThree(x, 0, 0);
+  // My(0; y; 0)
+  const threeMy = mathToThree(0, y, 0);
+  // Mz(0; 0; z)
+  const threeMz = mathToThree(0, 0, z);
+  // Mxy(x; y; 0)
+  const threeMxy = mathToThree(x, y, 0);
+  // Myz(0; y; z)
+  const threeMyz = mathToThree(0, y, z);
+  // Mzx(x; 0; z)
+  const threeMzx = mathToThree(x, 0, z);
+
+  // 1. Vector OM (Arrow)
+  const dirOM = threeM.clone().sub(threeO);
+  const lengthOM = dirOM.length();
+  if (lengthOM > 0.01) {
+    const arrowOM = new THREE.ArrowHelper(dirOM.clone().normalize(), threeO, lengthOM, 0xa855f7, 0.4, 0.15);
+    arrowOM.line.material.linewidth = 4;
+    pointMGroup.add(arrowOM);
+  }
+
+  // 2. Point M Sphere
+  const sphereM = new THREE.Mesh(
+    new THREE.SphereGeometry(0.22, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x6b21a8, roughness: 0.2 })
+  );
+  sphereM.position.copy(threeM);
+  pointMGroup.add(sphereM);
+
+  const labelM = createTextSprite(`M (${x}; ${y}; ${z})`, {
+    fontSize: 26,
+    fontColor: '#6d28d9',
+    bold: true,
+    scale: 1.2
+  });
+  labelM.position.copy(threeM.clone().add(new THREE.Vector3(0, 0.45, 0)));
+  pointMGroup.add(labelM);
+
+  // 3. Projections on Axes & Planes
+  const dashMat = new THREE.LineDashedMaterial({ color: 0x2563eb, dashSize: 0.3, gapSize: 0.15 });
+
+  function addDashedLine(p1, p2) {
+    const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+    const line = new THREE.Line(geo, dashMat);
+    line.computeLineDistances();
+    pointMGroup.add(line);
+  }
+
+  function addSmallPoint(pos, color, labelText) {
+    const pMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.12, 12, 12),
+      new THREE.MeshBasicMaterial({ color })
+    );
+    pMesh.position.copy(pos);
+    pointMGroup.add(pMesh);
+
+    if (labelText) {
+      const lbl = createTextSprite(labelText, { fontSize: 18, fontColor: '#0f172a', bold: true, scale: 0.8 });
+      lbl.position.copy(pos.clone().add(new THREE.Vector3(0, 0.25, 0)));
+      pointMGroup.add(lbl);
+    }
+  }
+
+  if (STATE.showProjPlanes) {
+    addDashedLine(threeM, threeMxy);
+    addDashedLine(threeM, threeMyz);
+    addDashedLine(threeM, threeMzx);
+
+    addSmallPoint(threeMxy, 0x38bdf8, `Mxy (${x}; ${y}; 0)`);
+    addSmallPoint(threeMyz, 0xf59e0b, `Myz (0; ${y}; ${z})`);
+    addSmallPoint(threeMzx, 0xef4444, `Mzx (${x}; 0; ${z})`);
+  }
+
+  if (STATE.showProjAxes) {
+    addDashedLine(threeMxy, threeMx);
+    addDashedLine(threeMxy, threeMy);
+    addDashedLine(threeMyz, threeMy);
+    addDashedLine(threeMyz, threeMz);
+    addDashedLine(threeMzx, threeMx);
+    addDashedLine(threeMzx, threeMz);
+
+    addSmallPoint(threeMx, 0xef4444, `Mx(${x};0;0)`);
+    addSmallPoint(threeMy, 0xf59e0b, `My(0;${y};0)`);
+    addSmallPoint(threeMz, 0x10b981, `Mz(0;0;${z})`);
+  }
+
+  // 4. Bounding Box between O and M
+  if (STATE.showPointBox && lengthOM > 0.1) {
+    const boxVertices = [
+      threeO, threeMx, threeMxy, threeMy,
+      threeMz, threeMzx, threeM, threeMyz
+    ];
+    const boxIndices = [
+      0, 1, 2,  0, 2, 3,
+      4, 6, 5,  4, 7, 6,
+      0, 5, 1,  0, 4, 5,
+      1, 6, 2,  1, 5, 6,
+      2, 7, 3,  2, 6, 7,
+      3, 4, 0,  3, 7, 4
+    ];
+    const positions = [];
+    boxVertices.forEach(p => positions.push(p.x, p.y, p.z));
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setIndex(boxIndices);
+    geo.computeVertexNormals();
+
+    const boxMat = new THREE.MeshBasicMaterial({
+      color: 0xa855f7,
+      transparent: true,
+      opacity: 0.1,
+      wireframe: false,
+      side: THREE.DoubleSide
+    });
+    const boxMesh = new THREE.Mesh(geo, boxMat);
+    pointMGroup.add(boxMesh);
+  }
+
+  // Update DOM labels
+  document.getElementById('disp-mx').textContent = x;
+  document.getElementById('disp-my').textContent = y;
+  document.getElementById('disp-mz').textContent = z;
+  const fmtTerm = (val, vec, isFirst) => {
+    if (isFirst) return `${val}${vec}`;
+    return val < 0 ? `- ${Math.abs(val)}${vec}` : `+ ${val}${vec}`;
+  };
+  const omExpr = `\\overrightarrow{OM} = ${fmtTerm(x, '\\vec{i}', true)} ${fmtTerm(y, '\\vec{j}', false)} ${fmtTerm(z, '\\vec{k}', false)}`;
+  const omEl = document.getElementById('disp-om-decomposed');
+  if (omEl) {
+    if (window.katex) {
+      try {
+        katex.render(omExpr, omEl, { throwOnError: false });
+      } catch (e) {
+        omEl.textContent = `\\(${omExpr}\\)`;
+      }
+    } else {
+      omEl.textContent = `\\(${omExpr}\\)`;
+    }
+  }
+}
+
+// --- QUIZ & PRACTICE MODULE ---
+const QUIZ_DATA = [
+  {
+    question: "Cho hình chóp S.ABCD có SA ⊥ (ABCD) và đáy ABCD là hình chữ nhật. Để tọa độ hóa hình không gian này đơn giản nhất, ta nên chọn gốc tọa độ O tại điểm nào?",
+    answers: [
+      { text: "A. Tại đỉnh S", correct: false },
+      { text: "B. Tại đỉnh A (chân đường vuông góc)", correct: true },
+      { text: "C. Tại tâm giao điểm O của 2 đường chéo AC và BD", correct: false },
+      { text: "D. Tại đỉnh C", correct: false }
+    ],
+    explanation: "Đúng! Tại đỉnh A có 3 đoạn thẳng đôi một vuông góc: AB ⊥ AD, SA ⊥ AB, SA ⊥ AD. Do đó gắn gốc O tại A thì Ox ≡ AB, Oy ≡ AD, Oz ≡ AS sẽ làm cho tọa độ các đỉnh đều dương và rất nhiều số 0.",
+    shapeLink: 'pyramid-rect'
+  },
+  {
+    question: "Trong không gian \\(Oxyz\\), cho các vectơ đơn vị \\(\\vec{i}, \\vec{j}, \\vec{k}\\) lần lượt trên các trục \\(Ox, Oy, Oz\\). Khẳng định nào sau đây là SAI?",
+    answers: [
+      { text: "A. \\(|\\vec{i}| = |\\vec{j}| = |\\vec{k}| = 1\\)", correct: false },
+      { text: "B. \\(\\vec{i} \\cdot \\vec{j} = 0\\)", correct: false },
+      { text: "C. \\(\\vec{i} = (1; 0; 0),\\; \\vec{j} = (0; 1; 0),\\; \\vec{k} = (0; 0; 1)\\)", correct: false },
+      { text: "D. \\(\\vec{i} + \\vec{j} + \\vec{k} = \\vec{0}\\)", correct: true }
+    ],
+    explanation: "Đúng! Tổng \\(\\vec{i} + \\vec{j} + \\vec{k} = (1; 1; 1) \\neq \\vec{0}\\).",
+    shapeLink: null
+  },
+  {
+    question: "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 3, AD = 4, AA' = 5. Nếu chọn gốc tọa độ tại A, trục Ox chứa AB, Oy chứa AD, Oz chứa AA' thì tọa độ đỉnh C' là: (Trang 9 - 11 PDF)",
+    answers: [
+      { text: "A. C'(3; 4; 0)", correct: false },
+      { text: "B. C'(3; 4; 5)", correct: true },
+      { text: "C. C'(0; 4; 5)", correct: false },
+      { text: "D. C'(3; 0; 5)", correct: false }
+    ],
+    explanation: "Đúng! Hình chiếu của C' lên Ox là 3 (bằng AB), lên Oy là 4 (bằng AD), lên Oz là 5 (bằng AA'). Vậy C'(3; 4; 5).",
+    shapeLink: 'box'
+  },
+  {
+    question: "Trong không gian Oxyz, điểm nào sau đây nằm trên mặt phẳng tọa độ (Oyz)? (Ví dụ 2 - Trang 4 PDF)",
+    answers: [
+      { text: "A. N(0; 4; -1)", correct: true },
+      { text: "B. P(-2; 0; 3)", correct: false },
+      { text: "C. M(3; 4; 0)", correct: false },
+      { text: "D. Q(2; 0; 0)", correct: false }
+    ],
+    explanation: "Đúng! Điểm thuộc mặt phẳng (Oyz) thì hoành độ x = 0. Do đó điểm N(0; 4; -1) nằm trên (Oyz).",
+    shapeLink: null
+  },
+  {
+    question: "Xác định tọa độ điểm \\(M\\) biết vectơ \\(\\overrightarrow{MO} = 2\\vec{i} - 3\\vec{k}\\). (Ví dụ 1 - Trang 5 PDF)",
+    answers: [
+      { text: "A. \\(M(2; 0; -3)\\)", correct: false },
+      { text: "B. \\(M(-2; 0; 3)\\)", correct: true },
+      { text: "C. \\(M(2; -3; 0)\\)", correct: false },
+      { text: "D. \\(M(-2; 3; 0)\\)", correct: false }
+    ],
+    explanation: "Đúng! Ta có \\(\\overrightarrow{OM} = -\\overrightarrow{MO} = -2\\vec{i} + 3\\vec{k} = -2\\vec{i} + 0\\vec{j} + 3\\vec{k} \\Rightarrow M(-2; 0; 3)\\).",
+    shapeLink: null
+  },
+  {
+    question: "Tìm tọa độ điểm H là điểm đối xứng của M(-8; -4; 7) qua mặt phẳng (Oxz). (Ví dụ 7 - Trang 7 PDF)",
+    answers: [
+      { text: "A. H(-8; 4; 7)", correct: true },
+      { text: "B. H(8; 4; -7)", correct: false },
+      { text: "C. H(-8; 0; 7)", correct: false },
+      { text: "D. H(8; -4; 7)", correct: false }
+    ],
+    explanation: "Đúng! Mẹo Cô Hiền: Đối xứng qua (Oxz) thì 'thiếu y nên đổi dấu y' (từ -4 thành 4), còn x và z giữ nguyên => H(-8; 4; 7).",
+    shapeLink: null
+  },
+  {
+    question: "Cho ba điểm A(1; 0; 3), B(2; 3; -4), C(-3; 1; 2). Tọa độ điểm D để ABCD là hình bình hành là: (Ví dụ 1 - Trang 8 PDF)",
+    answers: [
+      { text: "A. D(-4; -2; 9)", correct: true },
+      { text: "B. D(4; 2; 9)", correct: false },
+      { text: "C. D(6; 2; -3)", correct: false },
+      { text: "D. D(-2; 4; 5)", correct: false }
+    ],
+    explanation: "Đúng! Công thức: D = A + C - B => xD = 1 + (-3) - 2 = -4; yD = 0 + 1 - 3 = -2; zD = 3 + 2 - (-4) = 9 => D(-4; -2; 9).",
+    shapeLink: null
+  }
+];
+
+function initQuiz() {
+  const container = document.getElementById('quiz-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  QUIZ_DATA.forEach((item, qIdx) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'quiz-item';
+
+    const qText = document.createElement('div');
+    qText.className = 'quiz-q';
+    qText.innerHTML = `<strong>Câu ${qIdx + 1}:</strong> ${item.question}`;
+    qDiv.appendChild(qText);
+
+    const answersDiv = document.createElement('div');
+    answersDiv.className = 'quiz-answers';
+
+    const feedbackDiv = document.createElement('div');
+    feedbackDiv.className = 'quiz-feedback';
+
+    item.answers.forEach((ans) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-ans-btn';
+      btn.innerHTML = ans.text;
+      btn.addEventListener('click', () => {
+        // Clear previous selection
+        Array.from(answersDiv.children).forEach(b => b.classList.remove('correct', 'wrong'));
+        if (ans.correct) {
+          btn.classList.add('correct');
+          feedbackDiv.style.display = 'block';
+          feedbackDiv.style.background = '#ecfdf5';
+          feedbackDiv.style.color = '#065f46';
+          feedbackDiv.style.border = '1px solid #a7f3d0';
+          feedbackDiv.innerHTML = `<strong>Chính xác!</strong> ${item.explanation}`;
+          if (item.shapeLink) {
+            feedbackDiv.innerHTML += `<br><button class="btn-mini" style="margin-top:6px;" onclick="switchShapeAndSnap('${item.shapeLink}')">👉 Mở mô hình 3D này</button>`;
+          }
+          renderMathInEl(feedbackDiv);
+        } else {
+          btn.classList.add('wrong');
+          feedbackDiv.style.display = 'block';
+          feedbackDiv.style.background = '#fef2f2';
+          feedbackDiv.style.color = '#b91c1c';
+          feedbackDiv.style.border = '1px solid #fecaca';
+          feedbackDiv.innerHTML = `<strong>Chưa đúng:</strong> Hãy kiểm tra lại công thức tọa độ và thử chọn đáp án khác nhé.`;
+        }
+      });
+      answersDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(answersDiv);
+    qDiv.appendChild(feedbackDiv);
+    container.appendChild(qDiv);
+  });
+
+  renderMathInEl(container);
+}
+
+window.switchShapeAndSnap = function(shapeKey) {
+  const btn = document.querySelector(`.nav-btn[data-tab="tab-snap"]`);
+  if (btn) btn.click();
+  const shapeBtn = document.querySelector(`.shape-card[data-shape="${shapeKey}"]`);
+  if (shapeBtn) shapeBtn.click();
+};
+
+// --- UI INTERACTIONS & EVENT BINDINGS ---
+function initUI() {
+  // Navigation Tabs
+  const tabBtns = document.querySelectorAll('.nav-btn');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const targetTab = btn.getAttribute('data-tab');
+      STATE.activeTab = targetTab;
+
+      document.querySelectorAll('.tab-content').forEach(p => p.classList.remove('active'));
+      const activePanel = document.getElementById(targetTab.replace('tab-', 'panel-'));
+      if (activePanel) activePanel.classList.add('active');
+
+      // Update toast
+      const toast = document.getElementById('viewport-toast');
+      if (targetTab === 'tab-snap') {
+        toast.style.display = 'flex';
+        toast.innerHTML = '<i class="fa-solid fa-crosshairs"></i> <span>Click vào đỉnh bất kỳ trên hình 3D để gắn gốc tọa độ O!</span>';
+      } else {
+        toast.style.display = 'none';
+      }
+
+      // Re-render components based on tab
+      if (targetTab === 'tab-axes') {
+        renderCurrentShape();
+        pointMGroup.visible = false;
+        shapeGroup.visible = false;
+        // Smoothly zoom in to focus on unit vectors (SGK standard view)
+        camera.position.set(4.6, 2.6, 5.2);
+        controls.target.set(0.4, 0.7, 0.4);
+        controls.update();
+      } else if (targetTab === 'tab-snap') {
+        shapeGroup.visible = true;
+        pointMGroup.visible = false;
+        renderCurrentShape();
+        // Zoom out to view full polyhedron
+        camera.position.set(11, 9, 13);
+        controls.target.set(2, 2, 2);
+        controls.update();
+      } else if (targetTab === 'tab-point') {
+        shapeGroup.visible = false;
+        pointMGroup.visible = true;
+        buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+        updatePointMView();
+        camera.position.set(9, 8, 11);
+        controls.target.set(2, 2, 2);
+        controls.update();
+      } else if (targetTab === 'tab-quiz') {
+        shapeGroup.visible = true;
+        pointMGroup.visible = false;
+      } else if (targetTab === 'tab-tools') {
+        shapeGroup.visible = false;
+        pointMGroup.visible = true;
+        renderProjectionsTable();
+      }
+    });
+  });
+
+  // Shape Selection
+  const shapeCards = document.querySelectorAll('.shape-card');
+  shapeCards.forEach(card => {
+    card.addEventListener('click', () => {
+      shapeCards.forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+
+      STATE.currentShape = card.getAttribute('data-shape');
+      STATE.currentOrigin = SHAPES_DATA[STATE.currentShape].optimalOrigin;
+      buildParamSliders();
+      renderCurrentShape();
+    });
+  });
+
+  buildParamSliders();
+
+  // Optimal Snap Button
+  document.getElementById('btn-snap-optimal').addEventListener('click', () => {
+    const shapeDef = SHAPES_DATA[STATE.currentShape];
+    setOriginVertex(shapeDef.optimalOrigin);
+  });
+
+  // Copy Coords Button
+  document.getElementById('btn-copy-coords').addEventListener('click', () => {
+    const table = document.getElementById('table-coordinates');
+    let text = `BẢNG TỌA ĐỘ ${SHAPES_DATA[STATE.currentShape].name.toUpperCase()} (Gốc tại ${STATE.currentOrigin}):\n`;
+    const rows = table.querySelectorAll('tbody tr');
+    rows.forEach(r => {
+      const cols = r.querySelectorAll('td');
+      text += `${cols[0].innerText}: ${cols[1].innerText}  [${cols[2].innerText}]\n`;
+    });
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Đã sao chép bảng tọa độ vào bộ nhớ tạm!');
+    });
+  });
+
+  // Focus Unit Vectors (Textbook View)
+  const focusBtn = document.getElementById('btn-focus-unit-vectors');
+  if (focusBtn) {
+    focusBtn.addEventListener('click', () => {
+      camera.position.set(4.6, 2.6, 5.2);
+      controls.target.set(0.4, 0.7, 0.4);
+      controls.update();
+      showToast('Đã chuyển sang góc nhìn cận cảnh SGK!');
+    });
+  }
+
+  // Inspect Vector Buttons (i, j, k)
+  document.querySelectorAll('.btn-inspect-v').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = btn.getAttribute('data-vector');
+      STATE.highlightedVector = v;
+      buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+
+      if (v === 'i') {
+        showToast('Vectơ đơn vị \\(\\vec{i} = (1; 0; 0)\\) trên trục Ox');
+        controls.target.set(0, 0, 1.0);
+      } else if (v === 'j') {
+        showToast('Vectơ đơn vị \\(\\vec{j} = (0; 1; 0)\\) trên trục Oy');
+        controls.target.set(1.0, 0, 0);
+      } else if (v === 'k') {
+        showToast('Vectơ đơn vị \\(\\vec{k} = (0; 0; 1)\\) trên trục Oz');
+        controls.target.set(0, 1.0, 0);
+      }
+      controls.update();
+
+      setTimeout(() => {
+        STATE.highlightedVector = null;
+        buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+      }, 2500);
+    });
+  });
+
+  // Toggle Right Angles
+  const chkRightAngles = document.getElementById('chk-show-right-angles');
+  if (chkRightAngles) {
+    chkRightAngles.addEventListener('change', (e) => {
+      STATE.showRightAngles = e.target.checked;
+      buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+    });
+  }
+
+  // Toggle Ticks
+  const chkTicks = document.getElementById('chk-show-ticks');
+  if (chkTicks) {
+    chkTicks.addEventListener('change', (e) => {
+      STATE.showTicks = e.target.checked;
+      buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+    });
+  }
+
+  // Toggle Leader Lines
+  const chkLeaders = document.getElementById('chk-leader-lines');
+  if (chkLeaders) {
+    chkLeaders.addEventListener('change', (e) => {
+      STATE.showLeaderLines = e.target.checked;
+      buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+    });
+  }
+
+  // Vector Scale Slider
+  const sliderVecScale = document.getElementById('slider-vector-scale');
+  if (sliderVecScale) {
+    sliderVecScale.addEventListener('input', (e) => {
+      STATE.vectorScale = parseFloat(e.target.value);
+      document.getElementById('val-vector-scale').textContent = `${STATE.vectorScale.toFixed(2)}x`;
+      buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+    });
+  }
+
+  // Axis Thickness Slider (Rõ nét 3 trục)
+  const sliderAxisThick = document.getElementById('slider-axis-thickness');
+  if (sliderAxisThick) {
+    sliderAxisThick.addEventListener('input', (e) => {
+      STATE.axisThickness = parseFloat(e.target.value);
+      document.getElementById('val-axis-thickness').textContent = `${STATE.axisThickness.toFixed(1)}x`;
+      buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+    });
+  }
+
+  // Boost Axes Button (HUD)
+  const boostAxesBtn = document.getElementById('btn-boost-axes');
+  if (boostAxesBtn) {
+    boostAxesBtn.addEventListener('click', () => {
+      if (STATE.axisThickness >= 2.2) {
+        STATE.axisThickness = 1.4;
+      } else {
+        STATE.axisThickness = 2.4;
+      }
+      const slider = document.getElementById('slider-axis-thickness');
+      if (slider) slider.value = STATE.axisThickness;
+      const valDisp = document.getElementById('val-axis-thickness');
+      if (valDisp) valDisp.textContent = `${STATE.axisThickness.toFixed(1)}x`;
+
+      buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+      showToast(STATE.axisThickness >= 2.0 ? 'Đã bật 3 trục siêu đậm và sắc nét (2.4x)!' : 'Đã chuyển về độ dày tiêu chuẩn (1.4x)');
+    });
+  }
+
+  // Tab 1 Plane Checkboxes
+  document.getElementById('chk-plane-oxy').addEventListener('change', (e) => {
+    STATE.showPlaneOxy = e.target.checked;
+    updatePlanesVisibility();
+  });
+  document.getElementById('chk-plane-oyz').addEventListener('change', (e) => {
+    STATE.showPlaneOyz = e.target.checked;
+    updatePlanesVisibility();
+  });
+  document.getElementById('chk-plane-ozx').addEventListener('change', (e) => {
+    STATE.showPlaneOzx = e.target.checked;
+    updatePlanesVisibility();
+  });
+
+  // Pulse Unit Vectors Button
+  document.getElementById('btn-pulse-unit-vectors').addEventListener('click', () => {
+    STATE.unitVectorPulse = true;
+    showToast('Đang phóng to 3 vectơ đơn vị i, j, k');
+    setTimeout(() => { STATE.unitVectorPulse = false; }, 2000);
+  });
+
+  // Toggle Labels Button
+  document.getElementById('btn-toggle-labels').addEventListener('click', () => {
+    STATE.showLabels = !STATE.showLabels;
+    renderCurrentShape();
+    showToast(STATE.showLabels ? 'Đã hiện nhãn tọa độ' : 'Đã ẩn nhãn tọa độ');
+  });
+
+  // Tab 3 Point M Sliders
+  const sliderX = document.getElementById('slider-point-x');
+  const sliderY = document.getElementById('slider-point-y');
+  const sliderZ = document.getElementById('slider-point-z');
+
+  const updatePointSliders = () => {
+    STATE.pointM.x = parseFloat(sliderX.value);
+    STATE.pointM.y = parseFloat(sliderY.value);
+    STATE.pointM.z = parseFloat(sliderZ.value);
+
+    document.getElementById('val-point-x').textContent = STATE.pointM.x.toFixed(1);
+    document.getElementById('val-point-y').textContent = STATE.pointM.y.toFixed(1);
+    document.getElementById('val-point-z').textContent = STATE.pointM.z.toFixed(1);
+
+    updatePointMView();
+  };
+
+  sliderX.addEventListener('input', updatePointSliders);
+  sliderY.addEventListener('input', updatePointSliders);
+  sliderZ.addEventListener('input', updatePointSliders);
+
+  document.getElementById('chk-proj-axes').addEventListener('change', (e) => {
+    STATE.showProjAxes = e.target.checked;
+    updatePointMView();
+  });
+  document.getElementById('chk-proj-planes').addEventListener('change', (e) => {
+    STATE.showProjPlanes = e.target.checked;
+    updatePointMView();
+  });
+  document.getElementById('chk-point-box').addEventListener('change', (e) => {
+    STATE.showPointBox = e.target.checked;
+    updatePointMView();
+  });
+
+  // Camera Presets (HUD)
+  document.getElementById('btn-view-iso').addEventListener('click', () => {
+    if (STATE.activeTab === 'tab-axes') {
+      setCameraPosition(4.6, 2.6, 5.2);
+      controls.target.set(0.4, 0.7, 0.4);
+    } else {
+      setCameraPosition(11, 9, 13);
+      controls.target.set(2, 2, 2);
+    }
+  });
+  document.getElementById('btn-view-top').addEventListener('click', () => {
+    setCameraPosition(0.01, 24, 0.01);
+  });
+  document.getElementById('btn-view-front').addEventListener('click', () => {
+    setCameraPosition(24, 2, 0.01);
+  });
+  document.getElementById('btn-view-side').addEventListener('click', () => {
+    setCameraPosition(0.01, 2, 24);
+  });
+  document.getElementById('btn-reset-cam').addEventListener('click', () => {
+    if (STATE.activeTab === 'tab-axes') {
+      setCameraPosition(4.6, 2.6, 5.2);
+      controls.target.set(0.4, 0.7, 0.4);
+    } else {
+      setCameraPosition(11, 9, 13);
+      controls.target.set(2, 2, 2);
+    }
+  });
+
+  // Auto rotate & Grid toggle
+  const autoRotateBtn = document.getElementById('btn-toggle-autorotate');
+  autoRotateBtn.addEventListener('click', () => {
+    STATE.autoRotate = !STATE.autoRotate;
+    controls.autoRotate = STATE.autoRotate;
+    controls.autoRotateSpeed = 1.5;
+    autoRotateBtn.classList.toggle('toggle-active', STATE.autoRotate);
+  });
+
+  const gridBtn = document.getElementById('btn-toggle-grid');
+  gridBtn.addEventListener('click', () => {
+    STATE.showGrid = !STATE.showGrid;
+    gridHelper.visible = STATE.showGrid;
+    gridBtn.classList.toggle('toggle-active', STATE.showGrid);
+  });
+
+  // Fullscreen
+  document.getElementById('btn-fullscreen').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+    }
+  });
+
+  // Help Modal
+  const helpModal = document.getElementById('help-modal');
+  document.getElementById('btn-help-modal').addEventListener('click', () => {
+    helpModal.classList.add('open');
+  });
+  document.getElementById('btn-close-modal').addEventListener('click', () => {
+    helpModal.classList.remove('open');
+  });
+  document.getElementById('btn-modal-gotit').addEventListener('click', () => {
+    helpModal.classList.remove('open');
+  });
+
+  // PDF Handout Examples (Trang 10 - 11)
+  document.querySelectorAll('.btn-pdf-example').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const exNum = btn.getAttribute('data-ex');
+      const solBox = document.getElementById('pdf-example-solution');
+      if (!solBox) return;
+      solBox.style.display = 'block';
+
+      if (exNum === '1') {
+        STATE.currentShape = 'box';
+        STATE.currentOrigin = 'A';
+        document.querySelectorAll('.shape-card').forEach(c => c.classList.remove('active'));
+        document.querySelector(`.shape-card[data-shape="box"]`)?.classList.add('active');
+        STATE.shapeParams.a = 8;
+        STATE.shapeParams.b = 8;
+        STATE.shapeParams.c = 8;
+        buildParamSliders();
+        renderCurrentShape();
+        solBox.innerHTML = `<strong>Lời giải Ví dụ 1 (Trang 10 PDF):</strong><br>
+        Cho hình lập phương ABCD.A'B'C'D' cạnh bằng 8. Gốc O trùng A, các điểm B, D, A' lần lượt nằm trên tia Ox, Oy, Oz.<br>
+        Vì A' nằm trên tia Oz ở độ cao 8 đơn vị nên:<br>
+        👉 <strong style="font-size:14px; color:#047857;">Tọa độ điểm A'(0; 0; 8)</strong>.`;
+      } else if (exNum === '2') {
+        STATE.currentShape = 'box';
+        STATE.currentOrigin = 'A';
+        document.querySelectorAll('.shape-card').forEach(c => c.classList.remove('active'));
+        document.querySelector(`.shape-card[data-shape="box"]`)?.classList.add('active');
+        STATE.shapeParams.a = 4;
+        STATE.shapeParams.b = 4;
+        STATE.shapeParams.c = 4;
+        buildParamSliders();
+        renderCurrentShape();
+        solBox.innerHTML = `<strong>Lời giải Ví dụ 2 (Trang 10 PDF):</strong><br>
+        Hình lập phương cạnh bằng 4. Điểm A' nằm trên trục Oz ở độ cao 4 đơn vị.<br>
+        👉 <strong style="font-size:14px; color:#047857;">Tọa độ điểm A'(0; 0; 4)</strong>.`;
+      } else if (exNum === '3') {
+        STATE.currentShape = 'box';
+        STATE.currentOrigin = 'A';
+        document.querySelectorAll('.shape-card').forEach(c => c.classList.remove('active'));
+        document.querySelector(`.shape-card[data-shape="box"]`)?.classList.add('active');
+        STATE.shapeParams.a = 7;
+        STATE.shapeParams.b = 7;
+        STATE.shapeParams.c = 7;
+        buildParamSliders();
+        renderCurrentShape();
+        solBox.innerHTML = `<strong>Lời giải Ví dụ 3 (Trang 11 PDF):</strong><br>
+        Hình lập phương cạnh bằng 7. Điểm C nằm trong mặt phẳng đáy (Oxy), chiếu xuống Ox là AB = 7, chiếu xuống Oy là AD = 7.<br>
+        👉 <strong style="font-size:14px; color:#047857;">Tọa độ điểm C(7; 7; 0)</strong>.`;
+      } else if (exNum === '4') {
+        solBox.innerHTML = `<strong>Lời giải Ví dụ 4 (Trang 11 PDF):</strong><br>
+        Cho \\(A(1; 0; 1), B(2; 1; 2), D(1; -1; 1), C'(4; 5; -5)\\).<br>
+        • Đáy \\(ABCD\\) là hình bình hành: \\(C = B + D - A = (2+1-1;\\; 1+(-1)-0;\\; 2+1-1) = (2; 0; 2)\\).<br>
+        • Vectơ cạnh bên \\(\\overrightarrow{CC'} = C' - C = (4-2;\\; 5-0;\\; -5-2) = (2; 5; -7)\\).<br>
+        • Vì \\(\\overrightarrow{AA'} = \\overrightarrow{CC'}\\) nên: \\(A' = A + \\overrightarrow{CC'} = (1+2;\\; 0+5;\\; 1-7)\\)<br>
+        👉 <strong style="font-size:14px; color:#047857;">Tọa độ điểm \\(A'(3; 5; -6)\\)</strong>.`;
+        renderMathInEl(solBox);
+      }
+    });
+  });
+
+  // TOOL 1: Projections & Symmetries Event Listeners
+  document.getElementById('btn-calc-projections')?.addEventListener('click', renderProjectionsTable);
+  document.getElementById('btn-random-point')?.addEventListener('click', () => {
+    document.getElementById('inp-tool-x').value = Math.floor(Math.random() * 17) - 8;
+    document.getElementById('inp-tool-y').value = Math.floor(Math.random() * 17) - 8;
+    document.getElementById('inp-tool-z').value = Math.floor(Math.random() * 17) - 8;
+    renderProjectionsTable();
+  });
+  document.getElementById('btn-draw-point-tool')?.addEventListener('click', () => {
+    const x = parseFloat(document.getElementById('inp-tool-x').value) || 0;
+    const y = parseFloat(document.getElementById('inp-tool-y').value) || 0;
+    const z = parseFloat(document.getElementById('inp-tool-z').value) || 0;
+    STATE.pointM = { x, y, z };
+    document.getElementById('slider-point-x').value = x;
+    document.getElementById('slider-point-y').value = y;
+    document.getElementById('slider-point-z').value = z;
+    document.querySelector(`.nav-btn[data-tab="tab-point"]`)?.click();
+  });
+
+  // TOOL 2: Parallelogram 4th Vertex Solver
+  document.getElementById('btn-calc-parallelogram')?.addEventListener('click', () => {
+    const ax = parseFloat(document.getElementById('inp-para-ax').value) || 0;
+    const ay = parseFloat(document.getElementById('inp-para-ay').value) || 0;
+    const az = parseFloat(document.getElementById('inp-para-az').value) || 0;
+
+    const bx = parseFloat(document.getElementById('inp-para-bx').value) || 0;
+    const by = parseFloat(document.getElementById('inp-para-by').value) || 0;
+    const bz = parseFloat(document.getElementById('inp-para-bz').value) || 0;
+
+    const cx = parseFloat(document.getElementById('inp-para-cx').value) || 0;
+    const cy = parseFloat(document.getElementById('inp-para-cy').value) || 0;
+    const cz = parseFloat(document.getElementById('inp-para-cz').value) || 0;
+
+    // D = A + C - B
+    const dx = ax + cx - bx;
+    const dy = ay + cy - by;
+    const dz = az + cz - bz;
+
+    const resBox = document.getElementById('para-result-box');
+    if (!resBox) return;
+    resBox.style.display = 'block';
+    resBox.innerHTML = `
+      <strong>Kết Quả Tọa Độ Đỉnh D:</strong><br>
+      • \\(x_D = x_A + x_C - x_B = ${ax} + (${cx}) - (${bx}) = ${dx}\\)<br>
+      • \\(y_D = y_A + y_C - y_B = ${ay} + (${cy}) - (${by}) = ${dy}\\)<br>
+      • \\(z_D = z_A + z_C - z_B = ${az} + (${cz}) - (${bz}) = ${dz}\\)<br>
+      👉 <strong style="font-size:14px; color:#047857;">D(${dx}; ${dy}; ${dz})</strong>
+      <button class="btn-sub" style="margin-top:8px; width:100%;" id="btn-draw-parallelogram-3d">👉 Mô phỏng hình bình hành trên 3D</button>
+    `;
+    renderMathInEl(resBox);
+
+    document.getElementById('btn-draw-parallelogram-3d')?.addEventListener('click', () => {
+      drawParallelogramOn3D(
+        {x: ax, y: ay, z: az},
+        {x: bx, y: by, z: bz},
+        {x: cx, y: cy, z: cz},
+        {x: dx, y: dy, z: dz}
+      );
+    });
+  });
+
+  document.getElementById('btn-load-vd-parallelogram')?.addEventListener('click', () => {
+    // VD 1 trang 8 PDF: A(1; 0; 3), B(2; 3; -4), C(-3; 1; 2) => D(-4; -2; 9)
+    document.getElementById('inp-para-ax').value = 1;
+    document.getElementById('inp-para-ay').value = 0;
+    document.getElementById('inp-para-az').value = 3;
+
+    document.getElementById('inp-para-bx').value = 2;
+    document.getElementById('inp-para-by').value = 3;
+    document.getElementById('inp-para-bz').value = -4;
+
+    document.getElementById('inp-para-cx').value = -3;
+    document.getElementById('inp-para-cy').value = 1;
+    document.getElementById('inp-para-cz').value = 2;
+
+    document.getElementById('btn-calc-parallelogram')?.click();
+  });
+
+  // TOOL 3: Dot Product & Angle Solver
+  document.getElementById('btn-calc-dotproduct')?.addEventListener('click', () => {
+    const ux = parseFloat(document.getElementById('inp-vec-ux').value) || 0;
+    const uy = parseFloat(document.getElementById('inp-vec-uy').value) || 0;
+    const uz = parseFloat(document.getElementById('inp-vec-uz').value) || 0;
+
+    const vx = parseFloat(document.getElementById('inp-vec-vx').value) || 0;
+    const vy = parseFloat(document.getElementById('inp-vec-vy').value) || 0;
+    const vz = parseFloat(document.getElementById('inp-vec-vz').value) || 0;
+
+    const dot = ux * vx + uy * vy + uz * vz;
+    const lenU = Math.sqrt(ux*ux + uy*uy + uz*uz);
+    const lenV = Math.sqrt(vx*vx + vy*vy + vz*vz);
+    let cosAlpha = 0;
+    let deg = 0;
+
+    if (lenU > 0.0001 && lenV > 0.0001) {
+      cosAlpha = Math.max(-1, Math.min(1, dot / (lenU * lenV)));
+      deg = (Math.acos(cosAlpha) * 180 / Math.PI).toFixed(1);
+    }
+
+    let statusDesc = "";
+    if (Math.abs(dot) < 0.0001) {
+      statusDesc = "👉 Hai vectơ vuông góc nhau (α = 90°)";
+    } else if (deg == 0) {
+      statusDesc = "👉 Hai vectơ cùng hướng (α = 0°)";
+    } else if (deg == 180) {
+      statusDesc = "👉 Hai vectơ ngược hướng (α = 180°)";
+    } else if (deg < 90) {
+      statusDesc = "👉 Góc nhọn (Tích vô hướng > 0)";
+    } else {
+      statusDesc = "👉 Góc tù (Tích vô hướng < 0)";
+    }
+
+    const resBox = document.getElementById('dot-result-box');
+    if (!resBox) return;
+    resBox.style.display = 'block';
+    resBox.innerHTML = `
+      • Tích vô hướng: <strong>\\(\\vec{u} \\cdot \\vec{v} = ${dot.toFixed(2)}\\)</strong><br>
+      • Độ dài: <strong>\\(|\\vec{u}| = ${lenU.toFixed(2)}\\)</strong>, <strong>\\(|\\vec{v}| = ${lenV.toFixed(2)}\\)</strong><br>
+      • \\(\\cos \\alpha = \\frac{\\vec{u} \\cdot \\vec{v}}{|\\vec{u}||\\vec{v}|} = ${cosAlpha.toFixed(4)}\\)<br>
+      • Góc \\(\\alpha = (\\vec{u}, \\vec{v}) \\approx\\) <strong style="color:var(--color-accent); font-size:14px;">${deg}°</strong><br>
+      <span style="color:#047857; font-weight:600;">${statusDesc}</span>
+      <button class="btn-sub" style="margin-top:6px; width:100%;" id="btn-draw-vectors-3d">👉 Mô phỏng 2 vectơ lên 3D</button>
+    `;
+    renderMathInEl(resBox);
+
+    document.getElementById('btn-draw-vectors-3d')?.addEventListener('click', () => {
+      drawVectorsOn3D({x: ux, y: uy, z: uz}, {x: vx, y: vy, z: vz});
+    });
+  });
+
+  // Init Quiz
+  initQuiz();
+}
+
+// --- TOOL 1: Projections Table Generator ---
+function renderProjectionsTable() {
+  const x = parseFloat(document.getElementById('inp-tool-x')?.value) || 0;
+  const y = parseFloat(document.getElementById('inp-tool-y')?.value) || 0;
+  const z = parseFloat(document.getElementById('inp-tool-z')?.value) || 0;
+
+  const tbody = document.getElementById('tbody-projections');
+  if (!tbody) return;
+
+  const rows = [
+    { name: "Chiếu lên trục Ox", val: `(${x}; 0; 0)`, note: "Thiếu y, z = 0" },
+    { name: "Chiếu lên trục Oy", val: `(0; ${y}; 0)`, note: "Thiếu x, z = 0" },
+    { name: "Chiếu lên trục Oz", val: `(0; 0; ${z})`, note: "Thiếu x, y = 0" },
+    { name: "Chiếu lên mp (Oxy)", val: `(${x}; ${y}; 0)`, note: "Thiếu z = 0" },
+    { name: "Chiếu lên mp (Oyz)", val: `(0; ${y}; ${z})`, note: "Thiếu x = 0" },
+    { name: "Chiếu lên mp (Ozx)", val: `(${x}; 0; ${z})`, note: "Thiếu y = 0" },
+    { name: "Đối xứng qua trục Ox", val: `(${x}; ${-y}; ${-z})`, note: "Đổi dấu y, z" },
+    { name: "Đối xứng qua trục Oy", val: `(${-x}; ${y}; ${-z})`, note: "Đổi dấu x, z" },
+    { name: "Đối xứng qua trục Oz", val: `(${-x}; ${-y}; ${z})`, note: "Đổi dấu x, y" },
+    { name: "Đối xứng qua mp (Oxy)", val: `(${x}; ${y}; ${-z})`, note: "Đổi dấu z" },
+    { name: "Đối xứng qua mp (Oyz)", val: `(${-x}; ${y}; ${z})`, note: "Đổi dấu x" },
+    { name: "Đối xứng qua mp (Ozx)", val: `(${x}; ${-y}; ${z})`, note: "Đổi dấu y" },
+    { name: "Đối xứng qua gốc O", val: `(${-x}; ${-y}; ${-z})`, note: "Đổi dấu cả 3" }
+  ];
+
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.name} <span style="font-size:10px; color:#9ca3af;">(${r.note})</span></td>
+      <td><strong style="color:var(--color-accent); font-family:var(--font-code);">${r.val}</strong></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// --- 3D Visualization of Parallelogram ---
+function drawParallelogramOn3D(A, B, C, D) {
+  while (pointMGroup.children.length > 0) {
+    pointMGroup.remove(pointMGroup.children[0]);
+  }
+  buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+
+  const pA = mathToThree(A.x, A.y, A.z);
+  const pB = mathToThree(B.x, B.y, B.z);
+  const pC = mathToThree(C.x, C.y, C.z);
+  const pD = mathToThree(D.x, D.y, D.z);
+
+  // Edges
+  const edgeGeo = new THREE.BufferGeometry().setFromPoints([pA, pB, pC, pD, pA]);
+  const edgeLine = new THREE.Line(edgeGeo, new THREE.LineBasicMaterial({ color: 0x10b981, linewidth: 3 }));
+  pointMGroup.add(edgeLine);
+
+  // Translucent Face
+  const faceGeo = new THREE.BufferGeometry();
+  const positions = [
+    pA.x, pA.y, pA.z,
+    pB.x, pB.y, pB.z,
+    pC.x, pC.y, pC.z,
+    pD.x, pD.y, pD.z
+  ];
+  faceGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  faceGeo.setIndex([0, 1, 2, 0, 2, 3]);
+  faceGeo.computeVertexNormals();
+  const faceMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.25, side: THREE.DoubleSide });
+  pointMGroup.add(new THREE.Mesh(faceGeo, faceMat));
+
+  // Vertices spheres & labels
+  const pts = [
+    { p: pA, name: `A(${A.x};${A.y};${A.z})`, color: 0x38bdf8 },
+    { p: pB, name: `B(${B.x};${B.y};${B.z})`, color: 0xf59e0b },
+    { p: pC, name: `C(${C.x};${C.y};${C.z})`, color: 0xa855f7 },
+    { p: pD, name: `D(${D.x};${D.y};${D.z})`, color: 0x10b981 }
+  ];
+
+  pts.forEach(item => {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), new THREE.MeshBasicMaterial({ color: item.color }));
+    s.position.copy(item.p);
+    pointMGroup.add(s);
+
+    const lbl = createTextSprite(item.name, { fontSize: 20, fontColor: '#0f172a', bold: true, scale: 1.0 });
+    lbl.position.copy(item.p.clone().add(new THREE.Vector3(0, 0.35, 0)));
+    pointMGroup.add(lbl);
+  });
+
+  shapeGroup.visible = false;
+  pointMGroup.visible = true;
+
+  // Center camera
+  const center = pA.clone().add(pC).multiplyScalar(0.5);
+  controls.target.copy(center);
+  camera.position.set(center.x + 8, center.y + 7, center.z + 10);
+  controls.update();
+
+  showToast('Đã mô phỏng hình bình hành ABCD trên 3D!');
+}
+
+// --- 3D Visualization of 2 Vectors ---
+function drawVectorsOn3D(u, v) {
+  while (pointMGroup.children.length > 0) {
+    pointMGroup.remove(pointMGroup.children[0]);
+  }
+  buildStandardAxes(new THREE.Vector3(0, 0, 0), 7.5);
+
+  const origin = new THREE.Vector3(0, 0, 0);
+  const threeU = mathToThree(u.x, u.y, u.z);
+  const threeV = mathToThree(v.x, v.y, v.z);
+
+  const lenU = threeU.length();
+  const lenV = threeV.length();
+
+  if (lenU > 0.01) {
+    const arrU = new THREE.ArrowHelper(threeU.clone().normalize(), origin, lenU, 0xef4444, 0.45, 0.16);
+    arrU.line.material.linewidth = 4;
+    pointMGroup.add(arrU);
+
+    const lblU = createVectorBoxSprite('u', `(${u.x}; ${u.y}; ${u.z})`, '#ef4444');
+    lblU.position.copy(threeU.clone().add(new THREE.Vector3(0, 0.45, 0)));
+    pointMGroup.add(lblU);
+  }
+
+  if (lenV > 0.01) {
+    const arrV = new THREE.ArrowHelper(threeV.clone().normalize(), origin, lenV, 0x10b981, 0.45, 0.16);
+    arrV.line.material.linewidth = 4;
+    pointMGroup.add(arrV);
+
+    const lblV = createVectorBoxSprite('v', `(${v.x}; ${v.y}; ${v.z})`, '#10b981');
+    lblV.position.copy(threeV.clone().add(new THREE.Vector3(0, 0.45, 0)));
+    pointMGroup.add(lblV);
+  }
+
+  shapeGroup.visible = false;
+  pointMGroup.visible = true;
+
+  camera.position.set(6, 5, 8);
+  controls.target.set(0.5, 0.5, 0.5);
+  controls.update();
+
+  showToast('Đã mô phỏng 2 vectơ trên không gian 3D!');
+}
+
+function setCameraPosition(x, y, z) {
+  camera.position.set(x, y, z);
+  controls.update();
+}
+
+function buildParamSliders() {
+  const container = document.getElementById('param-sliders-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const shapeDef = SHAPES_DATA[STATE.currentShape];
+  shapeDef.params.forEach(param => {
+    if (STATE.shapeParams[param.key] === undefined) {
+      STATE.shapeParams[param.key] = param.default;
+    }
+    const val = STATE.shapeParams[param.key];
+
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+    row.innerHTML = `
+      <span class="slider-label">${param.label}:</span>
+      <input type="range" min="${param.min}" max="${param.max}" step="${param.step}" value="${val}" data-key="${param.key}">
+      <span class="slider-val" id="val-param-${param.key}">${val.toFixed(1)}</span>
+    `;
+
+    const input = row.querySelector('input');
+    input.addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      STATE.shapeParams[param.key] = v;
+      row.querySelector(`#val-param-${param.key}`).textContent = v.toFixed(1);
+      renderCurrentShape();
+    });
+
+    container.appendChild(row);
+  });
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('viewport-toast');
+  if (!toast) return;
+  toast.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${msg}</span>`;
+  renderMathInEl(toast);
+  toast.style.display = 'flex';
+  clearTimeout(toast._timeout);
+  toast._timeout = setTimeout(() => {
+    if (STATE.activeTab === 'tab-snap') {
+      toast.innerHTML = '<i class="fa-solid fa-crosshairs"></i> <span>Click vào đỉnh bất kỳ trên hình 3D để gắn gốc tọa độ O!</span>';
+    } else {
+      toast.style.display = 'none';
+    }
+  }, 2500);
+}
+
+// --- KaTeX Mathematical Formatting ---
+function renderMathInEl(target) {
+  if (!target || typeof renderMathInElement !== 'function') return;
+  try {
+    renderMathInElement(target, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\[', right: '\\]', display: true },
+        { left: '\\(', right: '\\)', display: false },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  } catch (e) {
+    console.warn('KaTeX auto-render error:', e);
+  }
+}
+
+function initMathJaxKaTeX() {
+  if (typeof katex === 'undefined') return;
+
+  const renderMath = (id, expr) => {
+    const el = document.getElementById(id);
+    if (el) {
+      try {
+        katex.render(expr, el, { throwOnError: false });
+      } catch (e) {
+        console.warn('KaTeX render error:', e);
+      }
+    }
+  };
+
+  renderMath('math-vector-i', '\\vec{i} = (1; 0; 0)');
+  renderMath('math-vector-j', '\\vec{j} = (0; 1; 0)');
+  renderMath('math-vector-k', '\\vec{k} = (0; 0; 1)');
+  renderMath('math-length', '|\\vec{i}| = |\\vec{j}| = |\\vec{k}| = 1');
+  renderMath('math-dot', '\\vec{i} \\cdot \\vec{j} = \\vec{j} \\cdot \\vec{k} = \\vec{k} \\cdot \\vec{i} = 0');
+  renderMath('math-point-om', '\\overrightarrow{OM} = x\\vec{i} + y\\vec{j} + z\\vec{k}');
+
+  renderMathInEl(document.body);
+}
+
+window.addEventListener('load', () => {
+  initMathJaxKaTeX();
+});
+
+// --- Animation Loop ---
+function animate() {
+  requestAnimationFrame(animate);
+
+  controls.update();
+
+  // Unit vector pulse animation if triggered
+  if (STATE.unitVectorPulse) {
+    const unitGroup = axesGroup.getObjectByName('unitVectors');
+    if (unitGroup) {
+      const scale = 1.0 + 0.25 * Math.sin(Date.now() * 0.008);
+      unitGroup.scale.set(scale, scale, scale);
+    }
+  } else {
+    const unitGroup = axesGroup.getObjectByName('unitVectors');
+    if (unitGroup) unitGroup.scale.set(1, 1, 1);
+  }
+
+  renderer.render(scene, camera);
+}
+
+</script>
+</body>
+</html>
