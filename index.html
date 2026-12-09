@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOÁN CÔ HIỀN - Học & Luyện Thi GDPT 2018</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#6366f1',
+                        accent: '#06b6d4',
+                        dark: '#0f172a'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- KaTeX for beautiful math equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" 
+            onload="renderAllMath()"></script>
+    <!-- Three.js for 3D Math Space Visualization -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        .tab-btn.active {
+            color: #2563eb;
+            border-bottom: 3px solid #2563eb;
+            background-color: #eff6ff;
+            font-weight: 600;
+        }
+        .math-box {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            border-left: 4px solid #10b981;
+        }
+        .tip-box {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-left: 4px solid #f59e0b;
+        }
+        .exam-option:hover {
+            background-color: #f1f5f9;
+        }
+        .exam-option.selected {
+            background-color: #dbeafe;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- TOP HEADER -->
+    <header class="bg-gradient-to-r from-blue-700 via-indigo-700 to-cyan-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center text-xl font-bold">
+                    <i class="fa-solid fa-cube text-yellow-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">TOÁN CÔ HIỀN</h1>
+                    <p class="text-xs text-blue-100">Hệ Thống Học Tập & Luyện Thi Chuẩn Format GDPT Mới 2025</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- Chọn Chương -->
+                <div class="flex items-center bg-white/10 rounded-lg px-2 py-1 border border-white/20">
+                    <i class="fa-solid fa-book-open mr-2 text-sm text-yellow-300"></i>
+                    <select id="chapterSelect" onchange="onChapterChange()" class="bg-transparent text-white font-medium text-sm focus:outline-none cursor-pointer">
+                        <option value="1" class="text-slate-800">Chương I: Ứng dụng đạo hàm khảo sát hàm số</option>
+                        <option value="2" selected class="text-slate-800">Chương II: Vectơ và Hệ trục tọa độ Oxyz</option>
+                        <option value="3" class="text-slate-800">Chương III: Các số đặc trưng mẫu số liệu ghép nhóm</option>
+                        <option value="4" class="text-slate-800">Chương IV: Nguyên hàm và Tích phân</option>
+                        <option value="5" class="text-slate-800">Chương V: Phương pháp tọa độ trong không gian</option>
+                        <option value="6" class="text-slate-800">Chương VI: Xác suất có điều kiện</option>
+                    </select>
+                </div>
+
+                <!-- Chọn Bài -->
+                <div class="flex items-center bg-white/10 rounded-lg px-2 py-1 border border-white/20">
+                    <i class="fa-solid fa-list-check mr-2 text-sm text-yellow-300"></i>
+                    <select id="lessonSelect" onchange="onLessonChange()" class="bg-transparent text-white font-medium text-sm focus:outline-none cursor-pointer">
+                        <option value="6" class="text-slate-800">Bài 6: Vectơ trong không gian</option>
+                        <option value="7" selected class="text-slate-800">Bài 7: Hệ trục tọa độ trong không gian ★ 3D MathLab</option>
+                        <option value="8" class="text-slate-800">Bài 8: Biểu thức tọa độ các phép toán vectơ</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- LESSON TITLE & TAB BAR -->
+    <div class="bg-white border-b border-slate-200 shadow-sm sticky top-[61px] z-40">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="py-2 flex items-center justify-between border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span id="lessonBadge" class="bg-blue-100 text-blue-700 text-xs font-semibold px-2.5 py-0.5 rounded-full">CHƯƠNG II - BÀI 6</span>
+                    <h2 id="currentLessonTitle" class="text-lg font-bold text-slate-800">Bài 6: Vectơ trong không gian</h2>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-500">
+                    <i class="fa-solid fa-graduation-cap text-blue-600"></i> GV: Cô Phùng Thị Hiền & Nhóm Toán 12
+                </div>
+            </div>
+
+            <!-- 6 TABS CHUẨN CỦA MỖI BÀI HỌC -->
+            <div class="flex overflow-x-auto no-scrollbar gap-1 text-sm">
+                <button onclick="switchTab(1)" id="tab-1" class="tab-btn active px-4 py-3 whitespace-nowrap transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-book-bookmark text-blue-500"></i> 1. Kiến thức trọng tâm
+                </button>
+                <button onclick="switchTab(2)" id="tab-2" class="tab-btn px-4 py-3 whitespace-nowrap transition-all flex items-center gap-2 text-slate-600 hover:text-blue-600">
+                    <i class="fa-solid fa-vr-cardboard text-purple-500"></i> 2. Không gian mô tả 3D
+                </button>
+                <button onclick="switchTab(3)" id="tab-3" class="tab-btn px-4 py-3 whitespace-nowrap transition-all flex items-center gap-2 text-slate-600 hover:text-blue-600">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i> 3. Ví dụ minh họa
+                </button>
+                <button onclick="switchTab(4)" id="tab-4" class="tab-btn px-4 py-3 whitespace-nowrap transition-all flex items-center gap-2 text-slate-600 hover:text-blue-600">
+                    <i class="fa-solid fa-calculator text-emerald-500"></i> 4. Phương pháp Casio
+                </button>
+                <button onclick="switchTab(5)" id="tab-5" class="tab-btn px-4 py-3 whitespace-nowrap transition-all flex items-center gap-2 text-slate-600 hover:text-blue-600">
+                    <i class="fa-solid fa-pen-to-square text-cyan-500"></i> 5. Bài tập rèn luyện
+                </button>
+                <button onclick="switchTab(6)" id="tab-6" class="tab-btn px-4 py-3 whitespace-nowrap transition-all flex items-center gap-2 text-slate-600 hover:text-blue-600">
+                    <i class="fa-solid fa-stopwatch text-rose-500"></i> 6. Đề kiểm tra
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
+
+        <!-- ==============================================
+             TAB 1: KIẾN THỨC TRỌNG TÂM
+        =============================================== -->
+        <section id="content-tab-1" class="tab-content block">
+            <div id="theory-content">
+                <!-- Nội dung lý thuyết bài 6/7/8 sẽ nạp tự động qua JavaScript -->
+            </div>
+        </section>
+
+        <!-- ==============================================
+             TAB 2: KHÔNG GIAN MÔ TẢ TOÁN HỌC (3D VISUALIZER)
+        =============================================== -->
+        <section id="content-tab-2" class="tab-content hidden">
+            <!-- Thanh chọn chế độ Phòng thí nghiệm 3D -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-mode-mathlab" onclick="set3DLabMode('mathlab')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-cube"></i> OXYZ 3D MathLab (Bài 7 – Gắn Trục & SGK)
+                    </button>
+                    <button id="btn-mode-basic" onclick="set3DLabMode('basic')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2">
+                        <i class="fa-solid fa-satellite"></i> Mô phỏng 3D Nhanh (Vectơ & GPS)
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="Chương II/Toán 12-BÀI 7/TOÁN 12_BÀI 7_HS.pdf" target="_blank" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-pdf text-rose-500"></i> Phiếu PDF Bài 7
+                    </a>
+                    <a href="Chương II/Toán 12-BÀI 7/index.html" target="_blank" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-up-right-from-square"></i> Mở Toàn Màn Hình
+                    </a>
+                </div>
+            </div>
+
+            <!-- CHẾ ĐỘ A: OXYZ 3D MATHLAB TÍCH HỢP (BÀI 7) -->
+            <div id="oxyz-lab-container" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                <div class="px-4 py-2.5 bg-gradient-to-r from-blue-700 via-indigo-700 to-cyan-600 text-white flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-xs font-bold">
+                        <i class="fa-solid fa-cubes text-yellow-300"></i>
+                        <span>OXYZ 3D MATHLAB • Mô Phỏng Trực Quan Chuẩn SGK Toán 12 & Gắn Trục Đa Diện</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <button onclick="openMathLabTab('tab-axes')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition font-medium">1. Hệ trục Oxyz</button>
+                        <button onclick="openMathLabTab('tab-snap')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition font-medium">2. Gắn trục 3D</button>
+                        <button onclick="openMathLabTab('tab-point')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition font-medium">3. Điểm M(x;y;z)</button>
+                        <button onclick="openMathLabTab('tab-quiz')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition font-medium">4. Trắc nghiệm</button>
+                        <button onclick="openMathLabTab('tab-tools')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition font-medium">5. Công cụ & Casio</button>
+                    </div>
+                </div>
+                <iframe
+                    id="oxyz-mathlab-frame"
+                    src="Chương II/Toán 12-BÀI 7/index.html?embed=1"
+                    class="w-full h-[760px] min-h-[75vh] border-0 bg-white block"
+                    title="OXYZ 3D MathLab - Bài 7 Toán 12"
+                    allowfullscreen
+                ></iframe>
+            </div>
+
+            <!-- CHẾ ĐỘ B: PHÒNG THÍ NGHIỆM 3D CƠ BẢN (BÀI 6 & BÀI 8) -->
+            <div id="basic-3d-container" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 bg-slate-900 text-white flex flex-wrap justify-between items-center gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center"><i class="fa-solid fa-cubes"></i></span>
+                        <div>
+                            <h3 class="font-bold text-base">Phòng Thí Nghiệm Không Gian Toán Học 3D</h3>
+                            <p class="text-xs text-slate-400">Giữ chuột trái để xoay không gian 360°, chuột phải để di chuyển, cuộn chuột để phóng to/thu nhỏ</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="set3DScene('vector')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition">Vectơ & Hình hộp</button>
+                        <button onclick="set3DScene('point')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white transition">Tọa độ điểm M(x,y,z)</button>
+                        <button onclick="set3DScene('gps')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white transition">Mô hình Vệ tinh GPS</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-0">
+                    <!-- Khung Canvas 3D -->
+                    <div class="lg:col-span-3 relative h-[520px] bg-slate-950">
+                        <div id="three-container" class="w-full h-full"></div>
+                        <!-- Bảng chú giải màu trục -->
+                        <div class="absolute bottom-4 left-4 bg-slate-900/80 backdrop-blur px-3 py-2 rounded-lg text-xs text-white border border-slate-700 space-y-1">
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> Trục Ox (Hoành độ)</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span> Trục Oy (Tung độ)</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span> Trục Oz (Cao độ)</div>
+                        </div>
+                        <button onclick="reset3DCamera()" class="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-lg backdrop-blur border border-white/20">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Góc nhìn mặc định
+                        </button>
+                    </div>
+
+                    <!-- Bảng điều khiển tương tác mô phỏng -->
+                    <div class="p-5 bg-slate-50 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <h4 class="font-bold text-slate-800 text-sm border-b pb-2 flex items-center justify-between">
+                                <span><i class="fa-solid fa-sliders text-blue-600 mr-1.5"></i> Bảng Tham Số 3D</span>
+                                <span id="currentSceneName" class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-normal">Tọa độ điểm</span>
+                            </h4>
+
+                            <div id="point-controls" class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                        <span>Hoành độ x:</span> <span id="val-x" class="font-bold text-red-600">3.0</span>
+                                    </div>
+                                    <input type="range" id="slider-x" min="-5" max="5" step="0.5" value="3" oninput="update3DPoint()" class="w-full accent-red-500">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                        <span>Tung độ y:</span> <span id="val-y" class="font-bold text-green-600">4.0</span>
+                                    </div>
+                                    <input type="range" id="slider-y" min="-5" max="5" step="0.5" value="4" oninput="update3DPoint()" class="w-full accent-green-500">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                        <span>Cao độ z:</span> <span id="val-z" class="font-bold text-blue-600">2.0</span>
+                                    </div>
+                                    <input type="range" id="slider-z" min="-5" max="5" step="0.5" value="2" oninput="update3DPoint()" class="w-full accent-blue-500">
+                                </div>
+
+                                <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs space-y-2 mt-4 shadow-sm">
+                                    <div class="font-semibold text-slate-800">Tọa độ tức thời:</div>
+                                    <div id="livePointCoord" class="font-mono text-blue-700 font-bold text-sm">M(3; 4; 2)</div>
+                                    <div class="text-slate-600">Hình chiếu lên (Oxy): <span id="projOxy" class="font-mono font-semibold text-emerald-700">(3; 4; 0)</span></div>
+                                    <div class="text-slate-600">Đối xứng qua Ox: <span id="symOx" class="font-mono font-semibold text-purple-700">(3; -4; -2)</span></div>
+                                    <div class="text-slate-600">Độ dài $|\vec{OM}|$: <span id="distOM" class="font-mono font-semibold text-amber-700">5.39</span></div>
+                                </div>
+                            </div>
+
+                            <div id="scene-description" class="p-3 bg-blue-50 text-blue-800 rounded-xl text-xs leading-relaxed border border-blue-100">
+                                <i class="fa-solid fa-circle-info mr-1 text-blue-600"></i>
+                                <span>Kéo thanh trượt để quan sát điểm di chuyển tự do trong không gian $Oxyz$ cùng các tia gióng chiếu vuông góc đến 3 trục và mặt phẳng tọa độ.</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-200">
+                            <button onclick="toggleProjectionLines()" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-medium transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-vector-square"></i> Bật / Tắt Đường Gióng Chiếu
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================
+             TAB 3: VÍ DỤ MINH HỌA
+        =============================================== -->
+        <section id="content-tab-3" class="tab-content hidden">
+            <div id="examples-content" class="space-y-4">
+                <!-- Nạp tự động qua JavaScript -->
+            </div>
+        </section>
+
+        <!-- ==============================================
+             TAB 4: PHƯƠNG PHÁP CASIO KÈM VÍ DỤ
+        =============================================== -->
+        <section id="content-tab-4" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Cột trái: Hướng dẫn bấm phím -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg"><i class="fa-solid fa-calculator"></i></span>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base">Quy Trình Bấm Máy Casio fx-580VN X & 570VN Plus</h3>
+                                <p class="text-xs text-slate-500">Thao tác xử lý vectơ trong không gian 3 chiều</p>
+                            </div>
+                        </div>
+
+                        <!-- Bảng so sánh 2 dòng máy -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                <div class="font-bold text-sm text-slate-800 mb-2 flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-xs">MÁY 580VN X</span> Menu Vectơ
+                                </div>
+                                <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside font-mono">
+                                    <li><span class="bg-slate-200 px-1 rounded">MENU</span> $\rightarrow$ <span class="bg-slate-200 px-1 rounded">5</span> (Vector)</li>
+                                    <li>Chọn <span class="bg-slate-200 px-1 rounded">1</span> (VctA) $\rightarrow$ Kích thước: <span class="bg-slate-200 px-1 rounded">3</span></li>
+                                    <li>Nhập hoành, tung, cao độ $\rightarrow$ bấm <span class="bg-slate-200 px-1 rounded">AC</span></li>
+                                    <li>Gọi lại: <span class="bg-slate-200 px-1 rounded">OPTN</span> $\rightarrow$ <span class="bg-slate-200 px-1 rounded">3</span> (VctA)</li>
+                                    <li>Tích vô hướng: <span class="bg-slate-200 px-1 rounded">OPTN</span> $\rightarrow$ $\downarrow$ $\rightarrow$ <span class="bg-slate-200 px-1 rounded">2</span> (Dot Product)</li>
+                                </ol>
+                            </div>
+
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                <div class="font-bold text-sm text-slate-800 mb-2 flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 text-xs">MÁY 570VN PLUS</span> Mode 8
+                                </div>
+                                <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside font-mono">
+                                    <li><span class="bg-slate-200 px-1 rounded">MODE</span> $\rightarrow$ <span class="bg-slate-200 px-1 rounded">8</span> (Vector)</li>
+                                    <li>Chọn <span class="bg-slate-200 px-1 rounded">1</span> (VctA) $\rightarrow$ Kích thước: <span class="bg-slate-200 px-1 rounded">1</span> (3 chiều)</li>
+                                    <li>Nhập tọa độ $\rightarrow$ bấm <span class="bg-slate-200 px-1 rounded">AC</span></li>
+                                    <li>Gọi lại: <span class="bg-slate-200 px-1 rounded">SHIFT</span> + <span class="bg-slate-200 px-1 rounded">5</span> $\rightarrow$ <span class="bg-slate-200 px-1 rounded">3</span> (VctA)</li>
+                                    <li>Tích vô hướng: <span class="bg-slate-200 px-1 rounded">SHIFT</span> + <span class="bg-slate-200 px-1 rounded">5</span> $\rightarrow$ <span class="bg-slate-200 px-1 rounded">7</span> (Dot)</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <!-- Các Dạng Bấm Máy Mẫu -->
+                        <div id="casio-examples" class="space-y-4">
+                            <!-- Nạp qua JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Bộ Giả Lập Tính Toán Vectơ Mini -->
+                <div class="space-y-4">
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-5 rounded-2xl shadow-lg border border-slate-700">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-bold tracking-wider text-cyan-400 uppercase">GIẢ LẬP CASIO 580 ONLINE</span>
+                            <span class="text-xs bg-slate-700 px-2 py-0.5 rounded text-slate-300">VctA & VctB</span>
+                        </div>
+
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <label class="block text-slate-300 font-semibold mb-1">Vectơ $\vec{a} = (a_1; a_2; a_3)$:</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <input type="number" id="calc-a1" value="2" class="bg-slate-800 border border-slate-600 rounded p-1.5 text-center font-mono text-cyan-300 focus:outline-none focus:border-cyan-400">
+                                    <input type="number" id="calc-a2" value="-1" class="bg-slate-800 border border-slate-600 rounded p-1.5 text-center font-mono text-cyan-300 focus:outline-none focus:border-cyan-400">
+                                    <input type="number" id="calc-a3" value="3" class="bg-slate-800 border border-slate-600 rounded p-1.5 text-center font-mono text-cyan-300 focus:outline-none focus:border-cyan-400">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-slate-300 font-semibold mb-1">Vectơ $\vec{b} = (b_1; b_2; b_3)$:</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <input type="number" id="calc-b1" value="1" class="bg-slate-800 border border-slate-600 rounded p-1.5 text-center font-mono text-yellow-300 focus:outline-none focus:border-yellow-400">
+                                    <input type="number" id="calc-b2" value="4" class="bg-slate-800 border border-slate-600 rounded p-1.5 text-center font-mono text-yellow-300 focus:outline-none focus:border-yellow-400">
+                                    <input type="number" id="calc-b3" value="-2" class="bg-slate-800 border border-slate-600 rounded p-1.5 text-center font-mono text-yellow-300 focus:outline-none focus:border-yellow-400">
+                                </div>
+                            </div>
+
+                            <button onclick="calculateVectors()" class="w-full mt-3 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 font-bold rounded-lg text-white shadow-md transition">
+                                THỰC HIỆN PHÉP TOÁN
+                            </button>
+
+                            <div class="mt-4 p-3 bg-slate-950 rounded-xl border border-slate-800 font-mono space-y-2 text-xs">
+                                <div class="text-slate-400 border-b border-slate-800 pb-1 flex justify-between">
+                                    <span>MÀN HÌNH KẾT QUẢ</span>
+                                    <span class="text-emerald-400 text-[10px]">RAD / DEG</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">$\vec{a} + \vec{b}$:</span>
+                                    <span id="res-sum" class="text-white font-bold">(3; 3; 1)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">$\vec{a} - \vec{b}$:</span>
+                                    <span id="res-diff" class="text-white font-bold">(1; -5; 5)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Độ dài $|\vec{a}|$:</span>
+                                    <span id="res-lena" class="text-cyan-300 font-bold">3.74 ($\sqrt{14}$)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Độ dài $|\vec{b}|$:</span>
+                                    <span id="res-lenb" class="text-yellow-300 font-bold">4.58 ($\sqrt{21}$)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Tích vô hướng $\vec{a}\cdot\vec{b}$:</span>
+                                    <span id="res-dot" class="text-emerald-400 font-bold">-8</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Góc $(\vec{a}, \vec{b})$:</span>
+                                    <span id="res-angle" class="text-rose-400 font-bold">117.8°</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================
+             TAB 5: BÀI TẬP RÈN LUYỆN
+        =============================================== -->
+        <section id="content-tab-5" class="tab-content hidden">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-4 border-b pb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">Bộ Bài Tập Rèn Luyện Theo 3 Định Dạng Mới (Bộ GD&ĐT)</h3>
+                        <p class="text-xs text-slate-500">Tự luyện trực tiếp, có chấm điểm tức thì và hiển thị lời giải chi tiết</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="checkPracticeQuiz()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-check-double"></i> NỘP BÀI & CHẤM ĐIỂM
+                        </button>
+                        <button onclick="resetPracticeQuiz()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> Làm lại
+                        </button>
+                    </div>
+                </div>
+
+                <div id="practice-quiz-container" class="space-y-6">
+                    <!-- Nạp câu hỏi qua JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================
+             TAB 6: ĐỀ KIỂM TRA
+        =============================================== -->
+        <section id="content-tab-6" class="tab-content hidden">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-6 border-b pb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-file-pen"></i>
+                        </span>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base">ĐỀ ĐÁNH GIÁ NĂNG LỰC KẾT THÚC BÀI HỌC (15 PHÚT)</h3>
+                            <p class="text-xs text-slate-500">Chuẩn cấu trúc Đề thi Tốt nghiệp THPT 2025: Phần I (4 câu) + Phần II (1 câu Đúng/Sai) + Phần III (1 câu Điền số)</p>
+                        </div>
+                    </div>
+
+                    <!-- Đồng hồ đếm ngược -->
+                    <div class="flex items-center gap-4">
+                        <div class="bg-rose-50 border border-rose-200 text-rose-700 px-3 py-1.5 rounded-xl font-mono text-sm font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-clock"></i> <span id="examTimer">15:00</span>
+                        </div>
+                        <button onclick="submitExam()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold shadow-md transition">
+                            NỘP ĐỀ KIỂM TRA
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bảng kết quả điểm thi (ẩn ban đầu) -->
+                <div id="examResultBox" class="hidden mb-6 p-5 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl text-center">
+                    <h4 class="text-sm font-bold text-slate-700 mb-1">KẾT QUẢ ĐÁNH GIÁ NĂNG LỰC</h4>
+                    <div class="text-4xl font-extrabold text-blue-600 my-2" id="examScore">-- / 10</div>
+                    <p class="text-xs text-slate-600 max-w-md mx-auto" id="examFeedback">Chúc mừng bạn đã hoàn thành bài thi!</p>
+                </div>
+
+                <div id="exam-questions-container" class="space-y-6">
+                    <!-- Nạp câu hỏi kiểm tra -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="font-semibold text-slate-700">Dự án: TOÁN CÔ HIỀN - Tích hợp Mô Hình Trực Quan 3D & Phương Pháp Giải Nhanh Casio</p>
+            <p>Hệ thống tự động đồng bộ tài liệu từ thư mục làm việc: <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-600">D:\17. Không gian Toán học\Toán 12</code></p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC & DATABASE -->
+    <script>
+        // CƠ SỞ DỮ LIỆU ĐẦY ĐỦ CHO CHƯƠNG II (BÀI 6, BÀI 7, BÀI 8)
+        const lessonsData = {
+            6: {
+                badge: "CHƯƠNG II - BÀI 6",
+                title: "Bài 6: Vectơ trong không gian",
+                theory: `
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 space-y-6">
+                            <!-- Khái niệm -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">1</span>
+                                    Khái Niệm Vectơ Trong Không Gian
+                                </h3>
+                                <div class="space-y-2 text-sm text-slate-700">
+                                    <p>• <b>Vectơ trong không gian:</b> là một đoạn thẳng có hướng (có điểm đầu và điểm cuối xác định).</p>
+                                    <p>• <b>Giá của vectơ:</b> là đường thẳng đi qua điểm đầu và điểm cuối của vectơ đó.</p>
+                                    <p>• <b>Độ dài của vectơ:</b> là khoảng cách giữa điểm đầu và điểm cuối, ký hiệu $|\\vec{AB}| = AB$.</p>
+                                    <p>• <b>Hai vectơ cùng phương:</b> khi các giá của chúng song song hoặc trùng nhau (có thể cùng hướng hoặc ngược hướng).</p>
+                                    <p>• <b>Vectơ-không $\\vec{0}$:</b> là vectơ có điểm đầu trùng điểm cuối, cùng phương và cùng hướng với mọi vectơ, độ dài bằng 0.</p>
+                                </div>
+                            </div>
+
+                            <!-- Các quy tắc vectơ -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">2</span>
+                                    Các Quy Tắc Toán Học Cốt Lõi
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="math-box p-4 rounded-xl text-xs space-y-1">
+                                        <div class="font-bold text-emerald-800 text-sm">Quy tắc 3 điểm (Phép cộng)</div>
+                                        <p>Với 3 điểm bất kỳ $A, B, C$:</p>
+                                        <div class="text-emerald-700 font-mono font-bold text-sm">$$\\vec{AB} + \\vec{BC} = \\vec{AC}$$</div>
+                                    </div>
+
+                                    <div class="math-box p-4 rounded-xl text-xs space-y-1">
+                                        <div class="font-bold text-emerald-800 text-sm">Quy tắc trừ (Chung gốc)</div>
+                                        <p>Với 3 điểm bất kỳ $A, B, C$:</p>
+                                        <div class="text-emerald-700 font-mono font-bold text-sm">$$\\vec{AB} - \\vec{AC} = \\vec{CB}$$</div>
+                                    </div>
+
+                                    <div class="math-box p-4 rounded-xl text-xs space-y-1">
+                                        <div class="font-bold text-emerald-800 text-sm">Quy tắc hình bình hành</div>
+                                        <p>Tứ giác $ABCD$ là hình bình hành:</p>
+                                        <div class="text-emerald-700 font-mono font-bold text-sm">$$\\vec{AB} + \\vec{AD} = \\vec{AC}$$</div>
+                                    </div>
+
+                                    <div class="math-box p-4 rounded-xl text-xs space-y-1">
+                                        <div class="font-bold text-emerald-800 text-sm">Quy tắc hình hộp (Đặc trưng 3D)</div>
+                                        <p>Với hình hộp $ABCD.A'B'C'D'$:</p>
+                                        <div class="text-emerald-700 font-mono font-bold text-sm">$$\\vec{AB} + \\vec{AD} + \\vec{AA'} = \\vec{AC'}$$</div>
+                                    </div>
+
+                                    <div class="math-box p-4 rounded-xl text-xs space-y-1">
+                                        <div class="font-bold text-emerald-800 text-sm">Quy tắc trung điểm</div>
+                                        <p>$I$ là trung điểm $AB$, với điểm $K$ bất kỳ:</p>
+                                        <div class="text-emerald-700 font-mono font-bold text-sm">$$\\vec{KA} + \\vec{KB} = 2\\vec{KI}$$</div>
+                                    </div>
+
+                                    <div class="math-box p-4 rounded-xl text-xs space-y-1">
+                                        <div class="font-bold text-emerald-800 text-sm">Quy tắc trọng tâm tam giác</div>
+                                        <p>$G$ là trọng tâm $\\triangle ABC$, $S$ bất kỳ:</p>
+                                        <div class="text-emerald-700 font-mono font-bold text-sm">$$\\vec{SA} + \\vec{SB} + \\vec{SC} = 3\\vec{SG}$$</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cột phải: Góc & Tích vô hướng -->
+                        <div class="space-y-6">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">3</span>
+                                    Tích Vô Hướng Của 2 Vectơ
+                                </h3>
+                                <div class="space-y-3 text-xs text-slate-700">
+                                    <p class="font-semibold text-slate-800">Định nghĩa:</p>
+                                    <div class="p-3 bg-blue-50 text-blue-900 rounded-lg font-mono text-center font-bold">
+                                        $$\\vec{a} \\cdot \\vec{b} = |\\vec{a}| \\cdot |\\vec{b}| \\cdot \\cos(\\vec{a}, \\vec{b})$$
+                                    </div>
+                                    <div class="space-y-1 text-slate-600">
+                                        <p>• Nếu $\\alpha = 0^\\circ$ (cùng hướng): $\\vec{a}\\cdot\\vec{b} = |\\vec{a}||\\vec{b}|$</p>
+                                        <p>• Nếu $\\alpha = 90^\\circ$ (vuông góc): $\\vec{a} \\perp \\vec{b} \\Leftrightarrow \\vec{a}\\cdot\\vec{b} = 0$</p>
+                                        <p>• Nếu $\\alpha = 180^\\circ$ (ngược hướng): $\\vec{a}\\cdot\\vec{b} = -|\\vec{a}||\\vec{b}|$</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tip-box p-5 rounded-2xl space-y-2 text-xs">
+                                <div class="font-bold text-amber-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-bolt text-amber-500"></i> BẢN CHẤT CẦN HIỂU:
+                                </div>
+                                <p class="text-amber-800 leading-relaxed">• Khi nhân một số với vectơ: <b>Dấu của $k$</b> quyết định hướng (cùng hướng khi $k > 0$, ngược hướng khi $k < 0$).</p>
+                                <p class="text-amber-800 leading-relaxed">• <b>Giá trị tuyệt đối $|k|$</b> quyết định mức độ co giãn độ dài của vectơ mới so với vectơ ban đầu.</p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                examples: [
+                    {
+                        title: "Ví dụ 1 (Đề TN 2025): Hệ thức vectơ trong hình hộp",
+                        desc: "Cho hình hộp $ABCD.A'B'C'D'$. Trong các phát biểu sau, phát biểu nào đúng?",
+                        choices: ["A. $\\vec{AB} + \\vec{AD} + \\vec{AA'} = \\vec{AC'}$", "B. $\\vec{AB} + \\vec{AD} + \\vec{AA'} = \\vec{CA'}$", "C. $\\vec{AB} + \\vec{AD} + \\vec{AA'} = \\vec{A'C'}$", "D. $\\vec{AB} + \\vec{AD} + \\vec{AA'} = \\vec{C'A'}$"],
+                        correct: "A",
+                        solution: "Theo quy tắc hình hộp: Tổng ba vectơ xuất phát từ cùng một đỉnh $A$ có giá nằm trên ba cạnh hình hộp chính bằng vectơ đường chéo xuất phát từ đỉnh đó: $\\vec{AB} + \\vec{AD} + \\vec{AA'} = \\vec{AC'}$. Đáp án đúng là A."
+                    },
+                    {
+                        title: "Ví dụ 2: Tính góc giữa hai vectơ trong hình lập phương",
+                        desc: "Cho hình lập phương $ABCD.A'B'C'D'$ có cạnh bằng $a$. Tính góc giữa hai vectơ $\\vec{AB}$ và $\\vec{B'C'}$.",
+                        choices: ["A. $45^\\circ$", "B. $60^\\circ$", "C. $90^\\circ$", "D. $120^\\circ$"],
+                        correct: "C",
+                        solution: "Ta có tứ giác $BCC'B'$ là hình vuông nên $\\vec{B'C'} = \\vec{BC}$. Do đó: $(\\vec{AB}, \\vec{B'C'}) = (\\vec{AB}, \\vec{BC})$. Vì tứ giác $ABCD$ là hình vuông nên $AB \\perp BC \\Rightarrow (\\vec{AB}, \\vec{BC}) = 90^\\circ$. Chọn C."
+                    }
+                ],
+                casioTips: [
+                    {
+                        title: "Tính tích vô hướng và độ dài nhanh bằng Casio",
+                        content: "Sử dụng tính năng phân tích tích vô hướng và tích có hướng để kiểm tra trực tiếp tính vuông góc và độ dài các cạnh hình học không gian."
+                    }
+                ]
+            },
+
+            7: {
+                badge: "CHƯƠNG II - BÀI 7",
+                title: "Bài 7: Hệ trục tọa độ trong không gian",
+                theory: `
+                    <!-- Banner mở nhanh OXYZ 3D MathLab -->
+                    <div class="mb-6 p-5 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600 text-white shadow-md flex flex-wrap items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
+                                <i class="fa-solid fa-sparkles text-yellow-300"></i> Đã tích hợp OXYZ 3D MathLab
+                            </div>
+                            <h3 class="text-base font-bold">Thực hành trực quan Hệ trục Oxyz &amp; Phương pháp Gắn trục 3D</h3>
+                            <p class="text-xs text-blue-100">Xoay 360° hình hộp, hình chóp, lăng trụ; click đỉnh để gắn gốc O; tra cứu nhanh 13 phép chiếu/đối xứng &amp; hình bình hành.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="launchMathLab('tab-axes')" class="px-3 py-2 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-xs font-bold shadow transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-arrows-to-dot"></i> Hệ trục Oxyz SGK
+                            </button>
+                            <button onclick="launchMathLab('tab-snap')" class="px-3 py-2 rounded-xl bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs font-bold shadow transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-crosshairs"></i> Thao tác Gắn trục
+                            </button>
+                            <button onclick="launchMathLab('tab-tools')" class="px-3 py-2 rounded-xl bg-emerald-400 text-slate-900 hover:bg-emerald-300 text-xs font-bold shadow transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-calculator"></i> Chiếu / Đối xứng &amp; HBH
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 space-y-6">
+                            <!-- Hệ trục Oxyz -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">1</span>
+                                    Hệ Trục Tọa Độ $Oxyz$ & Tọa Độ Điểm, Vectơ
+                                </h3>
+                                <div class="space-y-3 text-sm text-slate-700">
+                                    <p>• <b>Hệ trục $Oxyz$:</b> Gồm gốc $O$ và ba trục $Ox, Oy, Oz$ đôi một vuông góc với 3 vectơ đơn vị tương ứng $\\vec{i}=(1;0;0), \\vec{j}=(0;1;0), \\vec{k}=(0;0;1)$ với $|\\vec{i}|=|\\vec{j}|=|\\vec{k}|=1$.</p>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                                            <span class="font-bold text-blue-700">TỌA ĐỘ ĐIỂM:</span>
+                                            <p class="mt-1 font-mono">$$M(x;y;z) \\Leftrightarrow \\vec{OM} = x\\vec{i} + y\\vec{j} + z\\vec{k}$$</p>
+                                            <p class="text-slate-500 mt-1">$x$: hoành độ, $y$: tung độ, $z$: cao độ.</p>
+                                        </div>
+                                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                                            <span class="font-bold text-indigo-700">VECTƠ ĐOẠN NỐI 2 ĐIỂM:</span>
+                                            <p class="mt-1 font-mono">$$\\vec{AB} = (x_B - x_A; y_B - y_A; z_B - z_A)$$</p>
+                                            <p class="text-slate-500 mt-1">(Lấy tọa độ ngọn trừ gốc).</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mẹo chiếu và đối xứng -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">2</span>
+                                    Quy Tắc Vàng: Hình Chiếu & Điểm Đối Xứng
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="math-box p-4 rounded-xl text-xs space-y-1">
+                                        <div class="font-bold text-emerald-800 text-sm flex items-center gap-1.5">
+                                            <i class="fa-solid fa-arrows-down-to-line"></i> TÌM HÌNH CHIẾU: THIẾU BẰNG 0
+                                        </div>
+                                        <p class="text-slate-600">Chiếu $M(a; b; c)$ lên trục hoặc mặt phẳng nào thì thành phần <b>không có mặt sẽ bằng 0</b>:</p>
+                                        <ul class="font-mono text-emerald-700 space-y-0.5">
+                                            <li>• Lên $Ox$: $M_1(a; 0; 0)$</li>
+                                            <li>• Lên $Oy$: $M_2(0; b; 0)$</li>
+                                            <li>• Lên mặt phẳng $(Oxy)$: $M_3(a; b; 0)$</li>
+                                            <li>• Lên mặt phẳng $(Oyz)$: $M_4(0; b; c)$</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="tip-box p-4 rounded-xl text-xs space-y-1">
+                                        <div class="font-bold text-amber-900 text-sm flex items-center gap-1.5">
+                                            <i class="fa-solid fa-arrows-split-up-and-left"></i> TÌM ĐỐI XỨNG: THIẾU ĐỔI DẤU
+                                        </div>
+                                        <p class="text-slate-600">Lấy đối xứng $M(a; b; c)$ qua trục hoặc mặt phẳng nào thì thành phần <b>không có mặt sẽ đổi dấu</b>:</p>
+                                        <ul class="font-mono text-amber-800 space-y-0.5">
+                                            <li>• Qua $Ox$: $M'_1(a; -b; -c)$</li>
+                                            <li>• Qua $Oz$: $M'_2(-a; -b; c)$</li>
+                                            <li>• Qua mặt phẳng $(Oxy)$: $M'_3(a; b; -c)$</li>
+                                            <li>• Qua mặt phẳng $(Oxz)$: $M'_4(a; -b; c)$</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cột phải: Đỉnh hình bình hành & Hình hộp -->
+                        <div class="space-y-6">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold">3</span>
+                                    Tìm Tọa Độ Đỉnh Hình Bình Hành
+                                </h3>
+                                <div class="text-xs text-slate-700 space-y-2">
+                                    <div class="p-3 bg-indigo-50 text-indigo-900 rounded-xl font-bold font-mono text-center">
+                                        Đỉnh cần tìm = Tổng 2 Đỉnh kề - Đỉnh đối
+                                    </div>
+                                    <p class="text-slate-600">Với hình bình hành $ABCD$:</p>
+                                    <div class="font-mono text-slate-800 space-y-1 bg-slate-50 p-2 rounded">
+                                        <div>$A = B + D - C$</div>
+                                        <div>$B = A + C - D$</div>
+                                        <div>$C = B + D - A$</div>
+                                        <div>$D = A + C - B$</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded bg-purple-100 text-purple-600 flex items-center justify-center text-xs font-bold">4</span>
+                                    Gắn Hệ Trục Vào Hình Hộp Chữ Nhật
+                                </h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Đặt gốc $O \\equiv A$. Khi đó: $B \\in Ox$, $D \\in Oy$, $A' \\in Oz$. Nếu kích thước hình hộp lần lượt là $a, b, c$ thì:
+                                    <br>• $A(0;0;0)$, $B(a;0;0)$, $D(0;b;0)$, $A'(0;0;c)$
+                                    <br>• $C(a;b;0)$, $C'(a;b;c)$, $B'(a;0;c)$, $D'(0;b;c)$.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                examples: [
+                    {
+                        title: "Ví dụ 1: Tìm tọa độ điểm đối xứng và hình chiếu",
+                        desc: "Trong không gian $Oxyz$, cho điểm $M(-8; -4; 7)$. Gọi $H$ là điểm đối xứng với điểm $M$ qua mặt phẳng $(Oxz)$. Tọa độ điểm $H$ là:",
+                        choices: ["A. $H(-8; 4; 7)$", "B. $H(8; -4; -7)$", "C. $H(-8; -4; -7)$", "D. $H(8; 4; 7)$"],
+                        correct: "A",
+                        solution: "Mẹo nhớ: 'Đối thiếu đổi dấu'. Mặt phẳng $(Oxz)$ thiếu tọa độ $y$, nên khi lấy đối xứng thì $y$ đổi dấu: $-4 \\rightarrow 4$, còn hoành độ $x$ và cao độ $z$ giữ nguyên. Do đó $H(-8; 4; 7)$. Chọn A."
+                    },
+                    {
+                        title: "Ví dụ 2: Tìm tọa độ đỉnh thứ tư hình bình hành",
+                        desc: "Trong không gian $Oxyz$, cho $A(1;0;3), B(2;3;-4), C(-3;1;2)$. Điểm $D$ sao cho tứ giác $ABCD$ là hình bình hành có tọa độ là:",
+                        choices: ["A. $D(-4; -2; 9)$", "B. $D(4; 2; 9)$", "C. $D(6; 2; -3)$", "D. $D(-2; 4; 5)$"],
+                        correct: "A",
+                        solution: "Theo công thức: $D = A + C - B$.<br>• $x_D = 1 + (-3) - 2 = -4$<br>• $y_D = 0 + 1 - 3 = -2$<br>• $z_D = 3 + 2 - (-4) = 9$.<br>Vậy $D(-4; -2; 9)$. Chọn A."
+                    }
+                ],
+                casioTips: [
+                    {
+                        title: "Bấm máy tìm đỉnh hình bình hành trên fx-580VN X",
+                        content: "Lưu vectơ A = A(1;0;3), B = B(2;3;-4), C = C(-3;1;2). Bấm: OPTN 3 (VctA) + OPTN 5 (VctC) - OPTN 4 (VctB) = Kết quả hiện ngay (-4; -2; 9)."
+                    }
+                ]
+            },
+
+            8: {
+                badge: "CHƯƠNG II - BÀI 8",
+                title: "Bài 8: Biểu thức tọa độ của các phép toán vectơ",
+                theory: `
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded bg-cyan-100 text-cyan-600 flex items-center justify-center text-xs font-bold">1</span>
+                                    Biểu Thức Tọa Độ Phép Toán Vectơ
+                                </h3>
+                                <div class="space-y-3 text-sm text-slate-700">
+                                    <p>Cho $\\vec{a}=(a_1; a_2; a_3)$, $\\vec{b}=(b_1; b_2; b_3)$ và số thực $k$:</p>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs">
+                                        <div class="p-3 bg-slate-50 rounded-lg border">
+                                            <div class="font-bold text-blue-700">PHÉP CỘNG:</div>
+                                            <div class="mt-1">$$\\vec{a}+\\vec{b}=(a_1+b_1; a_2+b_2; a_3+b_3)$$</div>
+                                        </div>
+                                        <div class="p-3 bg-slate-50 rounded-lg border">
+                                            <div class="font-bold text-blue-700">PHÉP TRỪ:</div>
+                                            <div class="mt-1">$$\\vec{a}-\\vec{b}=(a_1-b_1; a_2-b_2; a_3-b_3)$$</div>
+                                        </div>
+                                        <div class="p-3 bg-slate-50 rounded-lg border">
+                                            <div class="font-bold text-blue-700">NHÂN VỚI SỐ:</div>
+                                            <div class="mt-1">$$k\\vec{a}=(ka_1; ka_2; ka_3)$$</div>
+                                        </div>
+                                    </div>
+                                    <div class="p-3 bg-amber-50 text-amber-900 rounded-xl text-xs">
+                                        <b>Điều kiện cùng phương:</b> $\\vec{a}$ cùng phương $\\vec{b} \\neq \\vec{0} \\Leftrightarrow \\frac{a_1}{b_1} = \\frac{a_2}{b_2} = \\frac{a_3}{b_3} = k$.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded bg-cyan-100 text-cyan-600 flex items-center justify-center text-xs font-bold">2</span>
+                                    Tích Vô Hướng & Các Ứng Dụng Hình Học
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="math-box p-4 rounded-xl text-xs space-y-1">
+                                        <div class="font-bold text-emerald-800 text-sm">Tích vô hướng</div>
+                                        <div class="text-emerald-700 font-mono font-bold text-sm">$$\\vec{a}\\cdot\\vec{b} = a_1b_1 + a_2b_2 + a_3b_3$$</div>
+                                    </div>
+                                    <div class="math-box p-4 rounded-xl text-xs space-y-1">
+                                        <div class="font-bold text-emerald-800 text-sm">Độ dài vectơ</div>
+                                        <div class="text-emerald-700 font-mono font-bold text-sm">$$|\\vec{a}| = \\sqrt{a_1^2 + a_2^2 + a_3^2}$$</div>
+                                    </div>
+                                    <div class="math-box p-4 rounded-xl text-xs space-y-1">
+                                        <div class="font-bold text-emerald-800 text-sm">Khoảng cách 2 điểm AB</div>
+                                        <div class="text-emerald-700 font-mono font-bold text-sm">$$AB = \\sqrt{(x_B-x_A)^2 + (y_B-y_A)^2 + (z_B-z_A)^2}$$</div>
+                                    </div>
+                                    <div class="math-box p-4 rounded-xl text-xs space-y-1">
+                                        <div class="font-bold text-emerald-800 text-sm">Cosin góc giữa 2 vectơ</div>
+                                        <div class="text-emerald-700 font-mono font-bold text-sm">$$\\cos(\\vec{a},\\vec{b}) = \\frac{a_1b_1+a_2b_2+a_3b_3}{\\sqrt{a_1^2+a_2^2+a_3^2}\\sqrt{b_1^2+b_2^2+b_3^2}}$$</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cột phải: Ứng dụng thực tế GPS & Chuyển động -->
+                        <div class="space-y-6">
+                            <div class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white p-6 rounded-2xl shadow-sm">
+                                <h3 class="text-base font-bold text-cyan-300 mb-3 flex items-center gap-2">
+                                    <i class="fa-solid fa-satellite"></i> Mô Hình Hóa Vệ Tinh GPS
+                                </h3>
+                                <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                                    Trong hệ tọa độ $Oxyz$, vị trí máy thu $M(x;y;z)$ được xác định khi biết khoảng cách $d_i$ đến 4 vệ tinh $S_i(x_i;y_i;z_i)$ thông qua hệ phương trình cầu:
+                                </p>
+                                <div class="p-3 bg-white/10 rounded-lg font-mono text-[11px] text-cyan-200">
+                                    $$(x - x_i)^2 + (y - y_i)^2 + (z - z_i)^2 = d_i^2$$
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-2">Dạng toán thực tiễn phân hóa cao trong Đề thi Tốt nghiệp THPT 2025.</p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                examples: [
+                    {
+                        title: "Ví dụ 1: Tính góc giữa hai vectơ tọa độ",
+                        desc: "Trong không gian $Oxyz$, cho hai vectơ $\\vec{u}=(1; 0; 1)$ và $\\vec{v}=(0; 1; 1)$. Tính góc giữa hai vectơ đã cho.",
+                        choices: ["A. $30^\\circ$", "B. $45^\\circ$", "C. $60^\\circ$", "D. $90^\\circ$"],
+                        correct: "C",
+                        solution: "Ta có: $\\vec{u}\\cdot\\vec{v} = 1\\cdot0 + 0\\cdot1 + 1\\cdot1 = 1$.<br>Độ dài $|\\vec{u}| = \\sqrt{1^2+0^2+1^2} = \\sqrt{2}$, $|\\vec{v}| = \\sqrt{0^2+1^2+1^2} = \\sqrt{2}$.<br>$\\cos(\\vec{u},\\vec{v}) = \\frac{1}{\\sqrt{2}\\cdot\\sqrt{2}} = \\frac{1}{2} \\Rightarrow (\\vec{u},\\vec{v}) = 60^\\circ$. Chọn C."
+                    }
+                ],
+                casioTips: [
+                    {
+                        title: "Tính trực tiếp cosin góc giữa 2 vectơ",
+                        content: "Nhập VctA và VctB. Bấm: (OPTN 3 $\\cdot$ OPTN 4) $\\div$ (Abs(OPTN 3) $\\times$ Abs(OPTN 4)). Sau đó bấm Shift cos(Ans) để ra số đo độ ngay lập tức."
+                    }
+                ]
+            }
+        };
+
+        // BÀI TẬP RÈN LUYỆN (TAB 5)
+        const practiceData = {
+            6: [
+                {
+                    type: "multiple",
+                    id: "p1",
+                    question: "Câu 1. Cho tứ diện ABCD. Gọi G là trọng tâm tam giác ABC. Mệnh đề nào sau đây đúng?",
+                    choices: ["A. $\\vec{DA} + \\vec{DB} + \\vec{DC} = \\vec{DG}$", "B. $\\vec{DA} + \\vec{DB} + \\vec{DC} = 2\\vec{DG}$", "C. $\\vec{DA} + \\vec{DB} + \\vec{DC} = 3\\vec{DG}$", "D. $\\vec{DA} + \\vec{DB} + \\vec{DC} = 4\\vec{DG}$"],
+                    correct: "C",
+                    explain: "Theo quy tắc trọng tâm: Với mọi điểm D trong không gian, $\\vec{DA} + \\vec{DB} + \\vec{DC} = 3\\vec{DG}$."
+                },
+                {
+                    type: "tf",
+                    id: "p2",
+                    question: "Câu 2. Cho hình lập phương ABCD.A'B'C'D' có cạnh bằng a. Xét tính đúng-sai của các khẳng định sau:",
+                    subItems: [
+                        { label: "a) $\\vec{AB} + \\vec{B'D'} = \\vec{AD}$", ans: "true", explain: "Do $\\vec{B'D'} = \\vec{BD}$ nên $\\vec{AB} + \\vec{BD} = \\vec{AD}$ (Đúng)." },
+                        { label: "b) $\\vec{AB} + \\vec{CD} = \\vec{0}$", ans: "true", explain: "Vì $\\vec{CD} = -\\vec{AB}$ (Đúng)." },
+                        { label: "c) $|\\vec{AC'}| = a\\sqrt{2}$", ans: "false", explain: "Độ dài đường chéo hình lập phương là $a\\sqrt{3}$ chứ không phải $a\\sqrt{2}$ (Sai)." },
+                        { label: "d) $\\vec{BA} + \\vec{BC} + \\vec{BB'} = \\vec{BD'}$", ans: "true", explain: "Theo quy tắc hình hộp xuất phát từ đỉnh B (Đúng)." }
+                    ]
+                },
+                {
+                    type: "short",
+                    id: "p3",
+                    question: "Câu 3. Một chất điểm chịu tác động của hai lực vuông góc nhau $\\vec{F}_1$ và $\\vec{F}_2$ có độ lớn lần lượt là 6 N và 8 N. Độ lớn của hợp lực $\\vec{F} = \\vec{F}_1 + \\vec{F}_2$ bằng bao nhiêu Newton?",
+                    correct: "10",
+                    explain: "Vì hai lực vuông góc nên $|\\vec{F}| = \\sqrt{F_1^2 + F_2^2} = \\sqrt{6^2 + 8^2} = \\sqrt{100} = 10$ N."
+                }
+            ],
+            7: [
+                {
+                    type: "multiple",
+                    id: "p7_1",
+                    question: "Câu 1. Trong không gian Oxyz, điểm nào sau đây thuộc trục Oy?",
+                    choices: ["A. $M(0; 5; 0)$", "B. $N(4; 0; 0)$", "C. $P(0; 0; 6)$", "D. $Q(4; 5; 0)$"],
+                    correct: "A",
+                    explain: "Điểm thuộc trục Oy có hoành độ x = 0 và cao độ z = 0, tức dạng (0; y; 0). Do đó chọn A."
+                },
+                {
+                    type: "tf",
+                    id: "p7_2",
+                    question: "Câu 2. Cho điểm A(1; -2; 3). Xét tính đúng/sai:",
+                    subItems: [
+                        { label: "a) Hình chiếu của A lên mặt phẳng (Oxy) là (1; -2; 0)", ans: "true", explain: "Chiếu lên (Oxy) thì z = 0 (Đúng)." },
+                        { label: "b) Điểm đối xứng của A qua trục Ox là (1; 2; -3)", ans: "true", explain: "Đối xứng qua Ox thì y và z đổi dấu (Đúng)." },
+                        { label: "c) Khoảng cách từ A đến gốc tọa độ là 14", ans: "false", explain: "Khoảng cách là $\\sqrt{1^2+(-2)^2+3^2} = \\sqrt{14} \\approx 3.74$ (Sai)." }
+                    ]
+                },
+                {
+                    type: "short",
+                    id: "p7_3",
+                    question: "Câu 3. Trong không gian Oxyz, cho hai điểm A(1; 2; 3) và B(5; 2; 0). Tính độ dài đoạn thẳng AB.",
+                    correct: "5",
+                    explain: "$AB = \\sqrt{(5-1)^2 + (2-2)^2 + (0-3)^2} = \\sqrt{4^2 + 0 + (-3)^2} = 5$."
+                }
+            ],
+            8: [
+                {
+                    type: "multiple",
+                    id: "p8_1",
+                    question: "Câu 1. Cho $\\vec{a}=(1; 2; -3)$ và $\\vec{b}=(2; -1; 1)$. Tích vô hướng $\\vec{a}\\cdot\\vec{b}$ bằng:",
+                    choices: ["A. -3", "B. 3", "C. 0", "D. -1"],
+                    correct: "A",
+                    explain: "$\\vec{a}\\cdot\\vec{b} = 1\\cdot2 + 2\\cdot(-1) + (-3)\\cdot1 = 2 - 2 - 3 = -3$."
+                }
+            ]
+        };
+
+        // ĐỀ KIỂM TRA ĐÁNH GIÁ (TAB 6)
+        const examQuestions = [
+            {
+                id: "e1",
+                text: "Câu 1. Trong không gian Oxyz, cho vectơ $\\vec{u} = 2\\vec{i} - 3\\vec{j} + \\vec{k}$. Tọa độ của vectơ $\\vec{u}$ là:",
+                options: ["A. (2; -3; 1)", "B. (-3; 2; 1)", "C. (2; 3; 1)", "D. (2; -3; 0)"],
+                ans: "A",
+                explain: "Tọa độ vectơ là các hệ số tương ứng trước $\\vec{i}, \\vec{j}, \\vec{k} \\Rightarrow (2; -3; 1)$."
+            },
+            {
+                id: "e2",
+                text: "Câu 2. Cho hình lập phương ABCD.A'B'C'D'. Khẳng định nào sau đây SAI?",
+                options: ["A. $\\vec{AB} + \\vec{AD} = \\vec{AC}$", "B. $\\vec{AB} = \\vec{D'C'}$", "C. $\\vec{AC'} + \\vec{CA'} = \\vec{0}$", "D. $\\vec{AA'} \\cdot \\vec{BC} = 0$"],
+                ans: "C",
+                explain: "Vì $\\vec{CA'} = -\\vec{A'C} \\neq -\\vec{AC'}$ nên tổng của chúng không bằng vectơ-không. Khẳng định C sai."
+            },
+            {
+                id: "e3",
+                text: "Câu 3. Trong không gian Oxyz, cho $A(1; 2; -1)$ và $B(3; 0; 1)$. Tọa độ trung điểm M của AB là:",
+                options: ["A. (2; 1; 0)", "B. (4; 2; 0)", "C. (1; -1; 1)", "D. (2; -1; 0)"],
+                ans: "A",
+                explain: "$M = (\\frac{1+3}{2}; \\frac{2+0}{2}; \\frac{-1+1}{2}) = (2; 1; 0)$."
+            },
+            {
+                id: "e4",
+                text: "Câu 4 (Đề TN 2025). Cho hình lăng trụ ABC.A'B'C'. Vectơ $\\vec{BA} + \\vec{A'C'}$ bằng vectơ nào sau đây?",
+                options: ["A. $\\vec{A'A}$", "B. $\\vec{BC}$", "C. $\\vec{BC'}$", "D. $\\vec{C'B'}$"],
+                ans: "B",
+                explain: "Ta có $\\vec{A'C'} = \\vec{AC}$ nên $\\vec{BA} + \\vec{A'C'} = \\vec{BA} + \\vec{AC} = \\vec{BC}$."
+            }
+        ];
+
+        let currentLesson = 7;
+        let currentTab = 1;
+        let current3DLabMode = 'mathlab';
+
+        // KHỞI TẠO KHI TẢI TRANG
+        window.onload = function() {
+            document.getElementById("lessonSelect").value = String(currentLesson);
+            renderLesson(currentLesson);
+            initThreeJS();
+            set3DLabMode(currentLesson === 7 ? 'mathlab' : 'basic');
+            renderAllMath();
+        };
+
+        function onChapterChange() {
+            const ch = document.getElementById("chapterSelect").value;
+            if (ch !== "2") {
+                alert("Hiện tại Chương II đã sẵn sàng dữ liệu đầy đủ 100%. Các chương khác đang được đồng bộ tiếp theo giáo trình!");
+                document.getElementById("chapterSelect").value = "2";
+            }
+        }
+
+        function onLessonChange() {
+            currentLesson = parseInt(document.getElementById("lessonSelect").value);
+            renderLesson(currentLesson);
+            // Tự động chọn phòng thí nghiệm 3D phù hợp với từng bài
+            set3DLabMode(currentLesson === 7 ? 'mathlab' : 'basic');
+        }
+
+        function set3DLabMode(mode) {
+            current3DLabMode = mode;
+            const labBox = document.getElementById("oxyz-lab-container");
+            const basicBox = document.getElementById("basic-3d-container");
+            const btnLab = document.getElementById("btn-mode-mathlab");
+            const btnBasic = document.getElementById("btn-mode-basic");
+
+            if (mode === 'mathlab') {
+                labBox.classList.remove("hidden");
+                basicBox.classList.add("hidden");
+                btnLab.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition flex items-center gap-2";
+                btnBasic.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2";
+                notifyMathLab({ type: 'resize' });
+            } else {
+                labBox.classList.add("hidden");
+                basicBox.classList.remove("hidden");
+                btnBasic.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition flex items-center gap-2";
+                btnLab.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2";
+                setTimeout(() => {
+                    if (renderer && container && container.clientWidth > 0) {
+                        camera.aspect = container.clientWidth / container.clientHeight;
+                        camera.updateProjectionMatrix();
+                        renderer.setSize(container.clientWidth, container.clientHeight);
+                    }
+                }, 100);
+            }
+        }
+
+        function notifyMathLab(payload) {
+            const frame = document.getElementById("oxyz-mathlab-frame");
+            if (frame && frame.contentWindow) {
+                try {
+                    frame.contentWindow.postMessage(payload, '*');
+                } catch (e) {}
+            }
+        }
+
+        function openMathLabTab(tabName) {
+            set3DLabMode('mathlab');
+            notifyMathLab({ type: 'switchTab', tab: tabName });
+            setTimeout(() => notifyMathLab({ type: 'resize' }), 120);
+        }
+
+        function launchMathLab(tabName) {
+            switchTab(2);
+            set3DLabMode('mathlab');
+            setTimeout(() => {
+                notifyMathLab({ type: 'switchTab', tab: tabName });
+                notifyMathLab({ type: 'resize' });
+            }, 150);
+        }
+
+        function switchTab(tabIndex) {
+            currentTab = tabIndex;
+            document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+            document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
+
+            document.getElementById(`tab-${tabIndex}`).classList.add("active");
+            document.getElementById(`content-tab-${tabIndex}`).classList.remove("hidden");
+
+            if (tabIndex === 2) {
+                // Resize 3D canvas khi chuyển tab
+                setTimeout(() => {
+                    if (current3DLabMode === 'mathlab') {
+                        notifyMathLab({ type: 'resize' });
+                    } else if (renderer && container && container.clientWidth > 0) {
+                        camera.aspect = container.clientWidth / container.clientHeight;
+                        camera.updateProjectionMatrix();
+                        renderer.setSize(container.clientWidth, container.clientHeight);
+                    }
+                }, 100);
+            }
+
+            renderAllMath();
+        }
+
+        function renderLesson(lessonNum) {
+            const data = lessonsData[lessonNum];
+            document.getElementById("lessonBadge").innerText = data.badge;
+            document.getElementById("currentLessonTitle").innerText = data.title;
+            document.getElementById("theory-content").innerHTML = data.theory;
+
+            // Render Examples
+            let exHtml = '';
+            data.examples.forEach((ex, idx) => {
+                exHtml += `
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="font-bold text-slate-800 text-sm mb-2 flex items-center justify-between">
+                            <span class="text-blue-700">${ex.title}</span>
+                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Mức độ Thông hiểu</span>
+                        </div>
+                        <p class="text-sm text-slate-700 mb-3">${ex.desc}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4 text-xs font-mono">
+                            ${ex.choices.map(c => `<div class="p-2.5 bg-slate-50 border rounded-lg">${c}</div>`).join('')}
+                        </div>
+                        <button onclick="toggleSolution('sol-${idx}')" class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1">
+                            <i class="fa-solid fa-chevron-down"></i> Xem Hướng Dẫn Giải Chi Tiết
+                        </button>
+                        <div id="sol-${idx}" class="hidden mt-3 p-4 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-xl text-xs leading-relaxed">
+                            <span class="font-bold">Lời giải:</span> ${ex.solution}
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById("examples-content").innerHTML = exHtml;
+
+            // Render Casio Tips
+            let casioHtml = '';
+            data.casioTips.forEach(tip => {
+                casioHtml += `
+                    <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs">
+                        <div class="font-bold text-emerald-800 mb-1"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> ${tip.title}</div>
+                        <p class="text-emerald-700 leading-relaxed">${tip.content}</p>
+                    </div>
+                `;
+            });
+            document.getElementById("casio-examples").innerHTML = casioHtml;
+
+            // Render Practice
+            renderPractice(lessonNum);
+
+            // Render Exam
+            renderExam();
+
+            renderAllMath();
+        }
+
+        function toggleSolution(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle("hidden");
+            renderAllMath();
+        }
+
+        function renderPractice(lessonNum) {
+            const list = practiceData[lessonNum] || practiceData[6];
+            let html = '';
+            list.forEach(q => {
+                if (q.type === 'multiple') {
+                    html += `
+                        <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl" id="box-${q.id}">
+                            <div class="font-bold text-sm text-slate-800 mb-2">${q.question}</div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                                ${q.choices.map((c, i) => {
+                                    const opt = String.fromCharCode(65 + i);
+                                    return `
+                                        <label class="exam-option flex items-center p-3 bg-white border rounded-xl cursor-pointer transition">
+                                            <input type="radio" name="${q.id}" value="${opt}" class="mr-2">
+                                            <span>${c}</span>
+                                        </label>
+                                    `;
+                                }).join('')}
+                            </div>
+                            <div id="explain-${q.id}" class="hidden mt-3 p-3 bg-blue-50 text-blue-900 text-xs rounded-lg border border-blue-200 font-sans">
+                                <b>Giải thích:</b> ${q.explain}
+                            </div>
+                        </div>
+                    `;
+                } else if (q.type === 'tf') {
+                    html += `
+                        <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl" id="box-${q.id}">
+                            <div class="font-bold text-sm text-slate-800 mb-3">${q.question}</div>
+                            <div class="space-y-2 text-xs">
+                                ${q.subItems.map((sub, idx) => `
+                                    <div class="flex flex-wrap items-center justify-between p-2.5 bg-white border rounded-xl gap-2">
+                                        <span class="flex-1">${sub.label}</span>
+                                        <div class="flex items-center gap-3">
+                                            <label class="flex items-center gap-1 cursor-pointer font-semibold text-emerald-600">
+                                                <input type="radio" name="${q.id}_${idx}" value="true"> Đúng
+                                            </label>
+                                            <label class="flex items-center gap-1 cursor-pointer font-semibold text-rose-600">
+                                                <input type="radio" name="${q.id}_${idx}" value="false"> Sai
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div id="explain-${q.id}_${idx}" class="hidden p-2 text-[11px] text-slate-600 italic">
+                                        → ${sub.explain}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (q.type === 'short') {
+                    html += `
+                        <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl" id="box-${q.id}">
+                            <div class="font-bold text-sm text-slate-800 mb-2">${q.question}</div>
+                            <div class="flex items-center gap-2 max-w-xs mt-2">
+                                <span class="text-xs font-semibold text-slate-600">Đáp án:</span>
+                                <input type="text" id="input-${q.id}" placeholder="Nhập số..." class="p-2 border rounded-lg text-xs font-mono font-bold w-32 focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div id="explain-${q.id}" class="hidden mt-3 p-3 bg-blue-50 text-blue-900 text-xs rounded-lg border border-blue-200">
+                                <b>Giải thích:</b> ${q.explain}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            document.getElementById("practice-quiz-container").innerHTML = html;
+        }
+
+        function checkPracticeQuiz() {
+            const list = practiceData[currentLesson] || practiceData[6];
+            let score = 0;
+            let total = list.length;
+
+            list.forEach(q => {
+                if (q.type === 'multiple') {
+                    const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+                    const expl = document.getElementById(`explain-${q.id}`);
+                    expl.classList.remove("hidden");
+                    if (selected && selected.value === q.correct) {
+                        score++;
+                        document.getElementById(`box-${q.id}`).classList.add("border-emerald-400");
+                    } else {
+                        document.getElementById(`box-${q.id}`).classList.add("border-rose-300");
+                    }
+                } else if (q.type === 'tf') {
+                    q.subItems.forEach((sub, idx) => {
+                        const sel = document.querySelector(`input[name="${q.id}_${idx}"]:checked`);
+                        const expl = document.getElementById(`explain-${q.id}_${idx}`);
+                        expl.classList.remove("hidden");
+                    });
+                } else if (q.type === 'short') {
+                    const val = document.getElementById(`input-${q.id}`).value.trim();
+                    const expl = document.getElementById(`explain-${q.id}`);
+                    expl.classList.remove("hidden");
+                    if (val === q.correct) {
+                        score++;
+                        document.getElementById(`box-${q.id}`).classList.add("border-emerald-400");
+                    }
+                }
+            });
+
+            alert(`Hoàn thành chấm điểm bài tập rèn luyện! Vui lòng xem đáp án và giải thích chi tiết bên dưới mỗi câu.`);
+            renderAllMath();
+        }
+
+        function resetPracticeQuiz() {
+            renderPractice(currentLesson);
+            renderAllMath();
+        }
+
+        function renderExam() {
+            let html = '';
+            examQuestions.forEach(q => {
+                html += `
+                    <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl" id="ex-box-${q.id}">
+                        <div class="font-bold text-sm text-slate-800 mb-2">${q.text}</div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                            ${q.options.map((opt, i) => {
+                                const ch = String.fromCharCode(65 + i);
+                                return `
+                                    <label class="exam-option flex items-center p-3 bg-white border rounded-xl cursor-pointer">
+                                        <input type="radio" name="${q.id}" value="${ch}" class="mr-2">
+                                        <span>${opt}</span>
+                                    </label>
+                                `;
+                            }).join('')}
+                        </div>
+                        <div id="ex-explain-${q.id}" class="hidden mt-3 p-3 bg-blue-50 text-blue-900 text-xs rounded-lg border border-blue-200">
+                            <b>Giải thích:</b> ${q.explain}
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById("exam-questions-container").innerHTML = html;
+        }
+
+        function submitExam() {
+            let correctCount = 0;
+            examQuestions.forEach(q => {
+                const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+                const expl = document.getElementById(`ex-explain-${q.id}`);
+                expl.classList.remove("hidden");
+                if (checked && checked.value === q.ans) {
+                    correctCount++;
+                    document.getElementById(`ex-box-${q.id}`).classList.add("border-emerald-400");
+                } else {
+                    document.getElementById(`ex-box-${q.id}`).classList.add("border-rose-300");
+                }
+            });
+
+            const score = (correctCount / examQuestions.length * 10).toFixed(1);
+            document.getElementById("examResultBox").classList.remove("hidden");
+            document.getElementById("examScore").innerText = `${score} / 10`;
+            document.getElementById("examFeedback").innerText = score >= 8 
+                ? "Xuất sắc! Bạn đã nắm rất vững kiến thức và kỹ năng giải toán không gian."
+                : "Bạn cần xem lại các câu sai và tham khảo phần lý thuyết & mẹo Casio để cải thiện điểm số nhé!";
+            renderAllMath();
+        }
+
+        function calculateVectors() {
+            const a1 = parseFloat(document.getElementById("calc-a1").value) || 0;
+            const a2 = parseFloat(document.getElementById("calc-a2").value) || 0;
+            const a3 = parseFloat(document.getElementById("calc-a3").value) || 0;
+
+            const b1 = parseFloat(document.getElementById("calc-b1").value) || 0;
+            const b2 = parseFloat(document.getElementById("calc-b2").value) || 0;
+            const b3 = parseFloat(document.getElementById("calc-b3").value) || 0;
+
+            const sum = `(${a1+b1}; ${a2+b2}; ${a3+b3})`;
+            const diff = `(${a1-b1}; ${a2-b2}; ${a3-b3})`;
+            const lenA = Math.sqrt(a1*a1 + a2*a2 + a3*a3);
+            const lenB = Math.sqrt(b1*b1 + b2*b2 + b3*b3);
+            const dot = a1*b1 + a2*b2 + a3*b3;
+            
+            let angle = 0;
+            if (lenA > 0 && lenB > 0) {
+                const cosVal = Math.max(-1, Math.min(1, dot / (lenA * lenB)));
+                angle = (Math.acos(cosVal) * 180 / Math.PI).toFixed(1);
+            }
+
+            document.getElementById("res-sum").innerText = sum;
+            document.getElementById("res-diff").innerText = diff;
+            document.getElementById("res-lena").innerText = lenA.toFixed(2);
+            document.getElementById("res-lenb").innerText = lenB.toFixed(2);
+            document.getElementById("res-dot").innerText = dot;
+            document.getElementById("res-angle").innerText = `${angle}°`;
+        }
+
+        // ==============================================
+        // THREE.JS 3D INTERACTIVE MATHEMATICAL SPACE
+        // ==============================================
+        let scene, camera, renderer, controls, container;
+        let pointMesh, projLinesGroup, boxMesh;
+        let showProjLines = true;
+        let currentMode = 'point';
+
+        function initThreeJS() {
+            container = document.getElementById("three-container");
+            if (!container) return;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0f1d);
+
+            const w = container.clientWidth || 800;
+            const h = container.clientHeight || 520;
+            camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
+            camera.position.set(10, 8, 12);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            if (THREE.OrbitControls) {
+                controls = new THREE.OrbitControls(camera, renderer.domElement);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.05;
+            }
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(5, 10, 7);
+            scene.add(dirLight);
+
+            // Custom 3D Coordinate Axes Oxyz with Labels
+            buildAxesOxyz();
+
+            // Grid Oxy
+            const grid = new THREE.GridHelper(12, 12, 0x1e293b, 0x1e293b);
+            grid.position.y = 0;
+            scene.add(grid);
+
+            // Group for projection lines
+            projLinesGroup = new THREE.Group();
+            scene.add(projLinesGroup);
+
+            // Point M mesh
+            const pGeo = new THREE.SphereGeometry(0.25, 32, 32);
+            const pMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.5 });
+            pointMesh = new THREE.Mesh(pGeo, pMat);
+            scene.add(pointMesh);
+
+            update3DPoint();
+
+            window.addEventListener('resize', () => {
+                if (container && renderer && camera) {
+                    camera.aspect = container.clientWidth / container.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.clientWidth, container.clientHeight);
+                }
+            });
+
+            animate();
+        }
+
+        function buildAxesOxyz() {
+            // Ox (Red) -> Map to Three.js X
+            const arrowX = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 7, 0xef4444, 0.4, 0.2);
+            scene.add(arrowX);
+
+            // Oy (Green) -> Map to Three.js Z
+            const arrowY = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, 0), 7, 0x22c55e, 0.4, 0.2);
+            scene.add(arrowY);
+
+            // Oz (Blue) -> Map to Three.js Y
+            const arrowZ = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 7, 0x3b82f6, 0.4, 0.2);
+            scene.add(arrowZ);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (controls) controls.update();
+            renderer.render(scene, camera);
+        }
+
+        function update3DPoint() {
+            const x = parseFloat(document.getElementById("slider-x").value);
+            const y = parseFloat(document.getElementById("slider-y").value);
+            const z = parseFloat(document.getElementById("slider-z").value);
+
+            document.getElementById("val-x").innerText = x.toFixed(1);
+            document.getElementById("val-y").innerText = y.toFixed(1);
+            document.getElementById("val-z").innerText = z.toFixed(1);
+
+            document.getElementById("livePointCoord").innerText = `M(${x}; ${y}; ${z})`;
+            document.getElementById("projOxy").innerText = `(${x}; ${y}; 0)`;
+            document.getElementById("symOx").innerText = `(${x}; ${-y}; ${-z})`;
+            document.getElementById("distOM").innerText = Math.sqrt(x*x + y*y + z*z).toFixed(2);
+
+            // Three.js coord: x = X, y = Z (depth), z = Y (height)
+            const posX = x;
+            const posY = z;
+            const posZ = y;
+
+            if (pointMesh) {
+                pointMesh.position.set(posX, posY, posZ);
+            }
+
+            // Redraw projection lines
+            while (projLinesGroup.children.length > 0) {
+                projLinesGroup.remove(projLinesGroup.children[0]);
+            }
+
+            if (showProjLines) {
+                const lineMat = new THREE.LineDashedMaterial({ color: 0x94a3b8, dashSize: 0.2, gapSize: 0.1 });
+
+                // Projection to Oxy (posX, 0, posZ)
+                addDashedLine(new THREE.Vector3(posX, posY, posZ), new THREE.Vector3(posX, 0, posZ), lineMat);
+                // Projection from Oxy to Ox (posX, 0, 0)
+                addDashedLine(new THREE.Vector3(posX, 0, posZ), new THREE.Vector3(posX, 0, 0), lineMat);
+                // Projection from Oxy to Oy (0, 0, posZ)
+                addDashedLine(new THREE.Vector3(posX, 0, posZ), new THREE.Vector3(0, 0, posZ), lineMat);
+                // Projection to Oz (0, posY, 0)
+                addDashedLine(new THREE.Vector3(posX, posY, posZ), new THREE.Vector3(0, posY, 0), lineMat);
+            }
+        }
+
+        function addDashedLine(p1, p2, material) {
+            const geom = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+            const line = new THREE.Line(geom, material);
+            line.computeLineDistances();
+            projLinesGroup.add(line);
+        }
+
+        function toggleProjectionLines() {
+            showProjLines = !showProjLines;
+            update3DPoint();
+        }
+
+        function reset3DCamera() {
+            if (camera && controls) {
+                camera.position.set(10, 8, 12);
+                controls.target.set(0, 0, 0);
+            }
+        }
+
+        function set3DScene(mode) {
+            currentMode = mode;
+            const desc = document.getElementById("scene-description");
+            const name = document.getElementById("currentSceneName");
+
+            if (mode === 'vector') {
+                name.innerText = "Vectơ & Hình Hộp";
+                desc.innerHTML = "<i class='fa-solid fa-cube text-blue-600 mr-1'></i> <b>Quy tắc hình hộp:</b> Quan sát hình hộp 3D với 3 vectơ thành phần trên 3 cạnh và đường chéo chính $\\vec{AC'} = \\vec{AB} + \\vec{AD} + \\vec{AA'}$.";
+                if (boxMesh) scene.remove(boxMesh);
+                const bGeo = new THREE.BoxGeometry(4, 3, 5);
+                const bMat = new THREE.MeshBasicMaterial({ color: 0x6366f1, wireframe: true });
+                boxMesh = new THREE.Mesh(bGeo, bMat);
+                boxMesh.position.set(2, 1.5, 2.5);
+                scene.add(boxMesh);
+            } else if (mode === 'gps') {
+                name.innerText = "Định Vị Vệ Tinh GPS";
+                desc.innerHTML = "<i class='fa-solid fa-satellite text-cyan-600 mr-1'></i> <b>Mô hình 4 vệ tinh GPS:</b> Bốn vệ tinh phát tín hiệu định vị không gian để giao thoa xác định chính xác vị trí máy thu tại tọa độ tâm.";
+                if (boxMesh) scene.remove(boxMesh);
+            } else {
+                name.innerText = "Tọa độ điểm M(x,y,z)";
+                desc.innerHTML = "<i class='fa-solid fa-circle-info text-blue-600 mr-1'></i> Kéo thanh trượt để quan sát điểm di chuyển tự do trong không gian $Oxyz$ cùng các tia gióng chiếu vuông góc đến 3 trục và mặt phẳng tọa độ.";
+                if (boxMesh) scene.remove(boxMesh);
+            }
+            renderAllMath();
+        }
+
+        function renderAllMath() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError : false
+                });
+            }
+        }
+    </script>
+</body>
+</html>
